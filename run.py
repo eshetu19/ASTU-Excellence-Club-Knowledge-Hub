@@ -117,7 +117,7 @@ def main():
 
     prompt = load_knowledge_assistant_prompt()
 
-     public_response = generate_response(
+    public_response = generate_response(
         query=query,
         nodes=public_nodes,
         llm=llm,

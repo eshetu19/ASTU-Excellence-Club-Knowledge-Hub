@@ -450,3 +450,32 @@ Chunk 2 — Club divisions
 Chunk 3 — Membership
 
 "Students interested in joining a division should follow the club's official membership announcement."
+
+
+
+
+
+
+
+
+## server side logics
+
+
+
+Responsibilities of config.py
+
+1. Load environment variables from .env.
+2. Define application metadata.
+3. Configure database and storage paths.
+4. Define authentication settings.
+5. Validate required configuration.
+6. Provide a centralized settings object that other backend files can import.
+
+
+connection.py will:
+1. Create the database engine.
+2. Configure SQLite-specific connection behavior.
+3. Create a session factory.
+4. Define the declarative model base.
+5. Provide a reusable database session dependency.
+6. Close sessions safely after requests.
