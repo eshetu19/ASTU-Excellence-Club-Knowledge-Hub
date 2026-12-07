@@ -1,0 +1,163 @@
+ASTU EXCELLENCE CLUB PROVISIONAL KNOWLEDGE DOCUMENT Status: PROVISIONAL
+— NOT OFFICIALLY VERIFIED Source: Information provided by a club
+participant, with general descriptions added for division
+responsibilities Intended use: Initial testing of the ASTU Excellence
+Club Knowledge Hub ingestion and RAG pipeline Last updated: 6 December
+2026
+
+1.  CLUB OVERVIEW
+
+The ASTU Excellence Club is one of the student clubs at Adama Science
+and Technology University (ASTU). According to the information provided,
+the club was established in 2017 Ethiopian Calendar (E.C.) by a group of
+students.
+
+The club was initially established to support students by providing
+tutorials in Science, Technology, Engineering, and Mathematics (STEM)
+courses.
+
+After its first year, the club expanded its membership and received
+recognition from the university administration. In addition to providing
+STEM tutorials, it began offering computational skills development
+opportunities, including competitive programming, software development,
+and cybersecurity.
+
+2.  CLUB DIVISIONS AND GENERAL RESPONSIBILITIES
+
+The club currently has the following divisions. The descriptions below
+explain the typical responsibilities associated with these fields. They
+are general descriptions and have not yet been confirmed as the official
+responsibilities or internal structure of the ASTU Excellence Club.
+
+2.1 Competitive Programming and Development (CPD)
+
+The CPD division focuses on developing students’ problem-solving and
+algorithmic thinking skills through programming. Typical activities may
+include programming practice sessions, algorithm and data-structure
+tutorials, coding contests, preparation for competitive programming
+competitions, and peer learning.
+
+2.2 Development (Dev) Division
+
+The Development Division focuses on practical software engineering and
+application development. Typical activities may include teaching
+programming and software development concepts, building web or mobile
+applications, collaborative projects, code reviews, version-control
+practice, and helping members turn ideas into working software.
+
+2.3 Cybersecurity Division
+
+The Cybersecurity Division focuses on digital security, secure
+computing, and understanding common cyber threats. Typical activities
+may include introductory security training, awareness sessions,
+networking and system security fundamentals, ethical hacking concepts in
+authorized learning environments, and practical security exercises.
+
+2.4 Data Science Division
+
+The Data Science Division focuses on helping students understand and
+work with data. Typical activities may include teaching data analysis,
+statistics, data visualization, data preparation, Python-based data
+tools, and introductory machine learning concepts. Members may also work
+on practical projects that use data to investigate problems and
+communicate findings.
+
+2.5 Artificial Intelligence (AI) Division
+
+The Artificial Intelligence Division focuses on introducing students to
+AI concepts and practical AI development. Typical activities may include
+learning about machine learning, deep learning, natural language
+processing, generative AI, and AI application development. Members may
+explore AI tools, build prototypes, and work on projects that apply AI
+to practical problems.
+
+2.6 Social Media and Marketing Division
+
+The Social Media and Marketing Division focuses on communicating the
+club’s activities and reaching its audience. Typical activities may
+include managing social media channels, preparing announcements and
+promotional content, documenting events, designing communication
+materials, promoting programs, and supporting the club’s public image
+and outreach.
+
+Note: These descriptions are general field-based summaries, not verified
+statements of the club’s official division mandates. They should be
+updated when authorized club information becomes available.
+
+3.  ACTIVITIES AND PROGRAMS
+
+Based on the information provided, the club conducts or supports the
+following activities:
+
+3.1 Tutorials for university students
+
+The club provides tutorials for freshman students on STEM subjects. It
+also provides programming tutorials in Python and C++.
+
+3.2 Community education support
+
+The club provides courses for students in community high schools. It
+also supports Grade 12 students by providing training to help them
+prepare for the matriculation examination.
+
+3.3 Career development and networking
+
+The club helps students with career development and provides networking
+activities and opportunities.
+
+Note: Specific program names, schedules, eligibility criteria,
+locations, and current availability have not yet been verified.
+
+4.  MEMBERSHIP
+
+According to the information provided, students generally need a
+cumulative grade point average (CGPA) of 3.5 or above to become members
+of the club.
+
+The CGPA requirement is not mandatory for joining the club’s divisions.
+
+Note: The official membership procedure, application period, selection
+process, and any division-specific requirements have not yet been
+documented or verified. This section must not be treated as an official
+or current membership policy until confirmed by an authorized club
+source.
+
+5.  COMMUNICATION CHANNEL
+
+Telegram channel: https://t.me/ASTU_Excellence
+
+Note: The channel link was provided as a communication channel. Its
+current ownership, activity, and official status have not been
+independently verified.
+
+6.  INFORMATION THAT STILL NEEDS VERIFICATION
+
+The following information is not yet available or confirmed in this
+provisional document:
+
+-   The official mission, vision, and objectives of the club.
+-   The official responsibilities and activities of each division.
+-   The club’s leadership and organizational structure.
+-   The official membership application and selection process.
+-   Current tutorial schedules and course availability.
+-   Details of community education programs and partner schools.
+-   Career development and networking program details.
+-   Official contact information and other verified communication
+    channels.
+
+DOCUMENT STATUS AND USAGE
+
+This document is a provisional sample created from information supplied
+by a club participant. General descriptions have been added to explain
+the typical focus of the listed divisions; those descriptions are not
+confirmed as official ASTU Excellence Club responsibilities.
+
+The document has not been verified against official ASTU Excellence Club
+documents or approved by an authorized club administrator.
+
+It may be used for initial technical testing of document loading,
+chunking, indexing, retrieval, and answer generation. Its metadata must
+identify it as provisional and set public approval to false.
+
+It must not be presented as an official club publication or used as
+authoritative evidence for public-facing answers.

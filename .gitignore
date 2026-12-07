@@ -1,4 +1,8 @@
 .env
 Agent.md
 Plan.md
-
+Agent.md
+Notes.md
+**/__pycache__/
+venv/
+__pycache__/

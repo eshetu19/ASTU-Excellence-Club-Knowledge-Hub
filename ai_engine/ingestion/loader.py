@@ -1,10 +1,4 @@
-#recieve file path
-#identify format
-#validate file
-#Extract content
-#create document 
-#handle errors
-#return results
+
 from pathlib import Path
 from typing import Any
 
@@ -112,7 +106,7 @@ def _load_txt(
     
     try:
         text = file_path.read_text(encoding="utf-8-sig").strip()
-
+    
     except UnicodeDecodeError as error:
         raise ValueError(
             f"Unsupported text encoding: {file_path.name}"
