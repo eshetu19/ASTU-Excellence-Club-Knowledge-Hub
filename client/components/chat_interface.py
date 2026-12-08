@@ -16,7 +16,7 @@ REQUEST_TIMEOUT = 60
 
 
 def initialize_chat_state() -> None:
-    """Initialize the student's chat session."""
+   
 
     defaults = {
         "chat_messages": [],
@@ -29,7 +29,7 @@ def initialize_chat_state() -> None:
 
 
 def send_question(question: str) -> dict:
-    """Send a question to the FastAPI chat endpoint."""
+    
 
     payload = {
         "question": question,
@@ -84,10 +84,22 @@ def send_question(question: str) -> dict:
         ) from error
 
     except requests.exceptions.HTTPError as error:
+        status_code = (
+            error.response.status_code
+            if error.response is not None
+            else None
+        )
+
         logger.warning(
             "Chat API returned HTTP status %s.",
-            error.response.status_code,
+            status_code,
         )
+
+        if status_code in (429, 502, 503, 504):
+            raise RuntimeError(
+                "The assistant is temporarily unavailable. "
+                "Please try again later."
+            ) from error
 
         raise RuntimeError(
             "The assistant could not process your question. Please try again."
@@ -101,7 +113,7 @@ def send_question(question: str) -> dict:
 
 
 def render_message(message: dict) -> None:
-    """Render an individual conversation message."""
+    
 
     role = message["role"]
     content = message["content"]
@@ -120,21 +132,21 @@ def render_message(message: dict) -> None:
 
 
 def render_chat_history() -> None:
-    """Render all previous conversation messages."""
+    
 
     for message in st.session_state.chat_messages:
         render_message(message)
 
 
 def render_chat_interface() -> None:
-    """Render the complete interactive chat interface."""
+    
 
     initialize_chat_state()
 
-    # Display previous messages.
+    
     render_chat_history()
 
-    # Capture a new question.
+    
     question = st.chat_input(
         "Ask anything about ASTU Excellence Club..."
     )
@@ -147,7 +159,7 @@ def render_chat_interface() -> None:
     if not question:
         return
 
-    # Display the student's question immediately.
+    
     user_message = {
         "role": "user",
         "content": question,
@@ -156,7 +168,7 @@ def render_chat_interface() -> None:
     st.session_state.chat_messages.append(user_message)
     render_message(user_message)
 
-    # Request the assistant's answer.
+    
     with st.chat_message("assistant"):
 
         with st.spinner("Searching the knowledge hub..."):
@@ -171,7 +183,7 @@ def render_chat_interface() -> None:
                     "has_evidence": result["has_evidence"],
                 }
 
-                # Keep the backend conversation ID synchronized.
+                
                 if result["conversation_id"]:
                     st.session_state.conversation_id = (
                         result["conversation_id"]
@@ -207,10 +219,10 @@ def render_chat_interface() -> None:
                     "has_evidence": False,
                 }
 
-        # Store the response for future Streamlit reruns.
+       
         st.session_state.chat_messages.append(assistant_message)
 
-        # Display the response.
+       
         st.markdown(assistant_message["content"])
 
         if assistant_message["sources"]:

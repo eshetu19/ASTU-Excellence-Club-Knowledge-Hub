@@ -19,21 +19,32 @@ DOCUMENTS_ENDPOINT = f"{API_BASE_URL}/documents/"
 REQUEST_TIMEOUT = 15
 
 
-def get_error_message(response: requests.Response) -> str:
-    """Extract a useful error message from an API response."""
+def get_error_message(response: requests.Response | None) -> str:
+    
+
+    if response is None:
+        return "The request could not be completed."
 
     try:
         data = response.json()
-        return data.get(
-            "detail",
-            "The request could not be completed."
-        )
+        if not isinstance(data, dict):
+            return "The request could not be completed."
+
+        detail = data.get("detail")
+        if isinstance(detail, str):
+            return detail
+
+        error = data.get("error")
+        if isinstance(error, dict) and isinstance(error.get("message"), str):
+            return error["message"]
+
+        return "The request could not be completed."
     except (ValueError, AttributeError):
         return "The request could not be completed."
 
 
 def login_admin(email: str, password: str) -> bool:
-    """Authenticate an administrator and save the access token."""
+    
 
     try:
         response = requests.post(
@@ -50,9 +61,14 @@ def login_admin(email: str, password: str) -> bool:
             return False
 
         data = response.json()
+
+        if not isinstance(data, dict):
+            st.error("The server returned an invalid login response.")
+            return False
+
         access_token = data.get("access_token")
 
-        if not access_token:
+        if not isinstance(access_token, str) or not access_token:
             st.error("The server did not return an access token.")
             return False
 
@@ -75,7 +91,7 @@ def login_admin(email: str, password: str) -> bool:
 
 
 def get_admin_profile(token: str) -> dict | None:
-    """Retrieve the authenticated administrator's profile."""
+    
 
     try:
         response = requests.get(
@@ -84,12 +100,16 @@ def get_admin_profile(token: str) -> dict | None:
             timeout=REQUEST_TIMEOUT,
         )
 
-        if response.status_code == 401:
+        if response.status_code in (401, 403):
             return None
 
         response.raise_for_status()
 
-        return response.json()
+        profile = response.json()
+        if not isinstance(profile, dict):
+            raise ValueError("Invalid administrator profile response.")
+
+        return profile
 
     except requests.exceptions.RequestException:
         logger.exception("Unable to retrieve administrator profile.")
@@ -103,7 +123,7 @@ def get_admin_profile(token: str) -> dict | None:
 
 
 def render_login() -> None:
-    """Render the administrator login form."""
+   
 
     st.title("Administrator Login")
 
@@ -142,7 +162,7 @@ def render_login() -> None:
 
 
 def logout_admin() -> None:
-    """Clear the administrator's session."""
+   
 
     st.session_state.admin_token = None
     st.session_state.current_admin = None
@@ -151,7 +171,7 @@ def logout_admin() -> None:
 
 
 def render_admin_header(admin: dict) -> None:
-    """Display administrator information and logout action."""
+    
 
     col1, col2 = st.columns([3, 1])
 
@@ -170,7 +190,7 @@ def render_admin_header(admin: dict) -> None:
 
 
 def render_upload_section() -> None:
-    """Render the reusable document upload component."""
+    
 
     st.subheader("Upload Knowledge Documents")
 
@@ -184,7 +204,7 @@ def render_upload_section() -> None:
 
 
 def render_document_section(token: str) -> None:
-    """Retrieve and display administrator-managed documents."""
+   
 
     st.subheader("Manage Documents")
 
@@ -211,8 +231,24 @@ def render_document_section(token: str) -> None:
 
         data = response.json()
 
-        documents = data.get("items", [])
-        total = data.get("total", len(documents))
+        if not isinstance(data, dict):
+            raise ValueError("Invalid document list response.")
+
+        if not {"items", "total"}.issubset(data):
+            raise ValueError("Invalid document list response.")
+
+        documents = data["items"]
+
+        if (
+            not isinstance(documents, list)
+            or any(not isinstance(document, dict) for document in documents)
+        ):
+            raise ValueError("Invalid document list response.")
+
+        total = data["total"]
+
+        if isinstance(total, bool) or not isinstance(total, int) or total < 0:
+            raise ValueError("Invalid document count in response.")
 
         st.caption(f"{total} document(s) in the system")
 
@@ -224,6 +260,53 @@ def render_document_section(token: str) -> None:
 
         for document in documents:
             render_document_card(document)
+
+            document_id = document.get("id")
+            if (
+                isinstance(document_id, bool)
+                or not isinstance(document_id, int)
+                or document_id <= 0
+            ):
+                continue
+
+            processing_status = document.get("processing_status")
+            approved_for_public = document.get("approved_for_public")
+
+            if processing_status == "failed":
+                action = "process"
+                button_label = "Retry processing"
+            elif (
+                processing_status == "completed"
+                and approved_for_public is False
+            ):
+                action = "approve"
+                button_label = "Approve for public access"
+            else:
+                continue
+
+            if st.button(
+                button_label,
+                key=f"document_{action}_{document_id}",
+            ):
+                try:
+                    perform_document_action(
+                        document_id=document_id,
+                        action=action,
+                        token=token,
+                    )
+
+                except RuntimeError as error:
+                    st.error(str(error))
+                    if not st.session_state.get("admin_token"):
+                        st.rerun()
+
+                else:
+                    st.success(
+                        "Document processing completed."
+                        if action == "process"
+                        else "Document approved for public access."
+                    )
+                    st.rerun()
 
     except requests.exceptions.RequestException:
         logger.exception("Unable to retrieve documents.")
@@ -237,8 +320,87 @@ def render_document_section(token: str) -> None:
         st.error("The server returned an invalid document list.")
 
 
+def perform_document_action(
+    document_id: int,
+    action: str,
+    token: str,
+) -> dict:
+   
+
+    if action not in {"approve", "process"}:
+        raise ValueError("Unsupported document action.")
+
+    endpoint = f"{DOCUMENTS_ENDPOINT}{document_id}/{action}"
+
+    try:
+        response = requests.post(
+            endpoint,
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=REQUEST_TIMEOUT,
+        )
+
+        response.raise_for_status()
+
+        result = response.json()
+        if not isinstance(result, dict):
+            raise ValueError("Invalid document action response.")
+
+        if result.get("id") != document_id:
+            raise ValueError("Invalid document action response.")
+
+        if (
+            action == "process"
+            and result.get("processing_status") != "completed"
+        ):
+            raise ValueError("Document processing did not complete.")
+
+        if action == "approve" and not (
+            result.get("verification_status") == "verified"
+            and result.get("visibility") == "public"
+            and result.get("approved_for_public") is True
+        ):
+            raise ValueError("The document was not approved for public access.")
+
+        return result
+
+    except requests.exceptions.Timeout as error:
+        raise RuntimeError(
+            "The document action timed out. Refresh the document list "
+            "before trying again."
+        ) from error
+
+    except requests.exceptions.ConnectionError as error:
+        raise RuntimeError(
+            "Unable to connect to the document service."
+        ) from error
+
+    except requests.exceptions.HTTPError as error:
+        status_code = (
+            error.response.status_code
+            if error.response is not None
+            else None
+        )
+
+        if status_code == 401:
+            st.session_state.admin_token = None
+            st.session_state.current_admin = None
+            message = "Your administrator session has expired. Please sign in again."
+        elif status_code == 403:
+            message = "You do not have permission to perform this action."
+        else:
+            message = get_error_message(error.response)
+
+        raise RuntimeError(message) from error
+
+    except (ValueError, requests.exceptions.JSONDecodeError) as error:
+        logger.exception("Invalid document action response received.")
+        raise RuntimeError(
+            "The server returned an invalid document response."
+        ) from error
+
+
 def render_authenticated_dashboard(admin: dict, token: str) -> None:
-    """Render all authenticated administrator features."""
+    
 
     render_admin_header(admin)
 
@@ -256,7 +418,7 @@ def render_authenticated_dashboard(admin: dict, token: str) -> None:
 
 
 def render() -> None:
-    """Render the administrator dashboard."""
+    
 
     token = st.session_state.get("admin_token")
 
@@ -271,7 +433,7 @@ def render() -> None:
         st.session_state.current_admin = None
 
         st.warning(
-            "Your session is invalid or expired. "
+            "Your session is invalid, expired, or inactive. "
             "Please sign in again."
         )
 

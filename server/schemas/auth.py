@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class AdminLogin(BaseModel):
-    """Validate administrator login credentials."""
+    
 
     model_config = ConfigDict(extra="forbid")
 
@@ -17,7 +17,7 @@ class AdminLogin(BaseModel):
 
 
 class AdminCreate(BaseModel):
-    """Validate data for controlled administrator creation."""
+    
 
     model_config = ConfigDict(extra="forbid")
 
@@ -29,7 +29,7 @@ class AdminCreate(BaseModel):
 
 
 class AdminResponse(BaseModel):
-    """Public administrator information."""
+    
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -40,13 +40,13 @@ class AdminResponse(BaseModel):
 
 
 class Token(BaseModel):
-    """JWT access-token response."""
+    
 
     access_token: str
     token_type: str = "bearer"
 
 
 class TokenData(BaseModel):
-    """Decoded JWT payload."""
+    
 
     sub: str | None = None

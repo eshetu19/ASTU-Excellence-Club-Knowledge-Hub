@@ -30,7 +30,7 @@ STATUS_PRESENTATION = {
 
 
 def format_file_size(size: object) -> str:
-    """Convert a file size in bytes into a readable format."""
+    
 
     if (
         not isinstance(size, (int, float))
@@ -55,7 +55,7 @@ def format_file_size(size: object) -> str:
 
 
 def format_date(date_value: object) -> str:
-    """Format a document creation date."""
+    
 
     if isinstance(date_value, datetime):
         return date_value.strftime("%b %d, %Y")
@@ -73,7 +73,7 @@ def format_date(date_value: object) -> str:
 
 
 def get_status_color(status: str) -> str:
-    """Return a Streamlit color for a document status."""
+    
 
     colors = {
         "completed": "green",
@@ -90,7 +90,7 @@ def get_status_color(status: str) -> str:
 
 
 def render_document_card(document: dict) -> None:
-    """Render a reusable document information card."""
+    
 
     if not isinstance(document, dict):
         return
@@ -133,12 +133,12 @@ def render_document_card(document: dict) -> None:
 
     with st.container(border=True):
 
-        # Document heading.
+       
         st.markdown(f"### {file_icon} {title}")
 
         st.caption(filename)
 
-        # Basic file information.
+        
         col1, col2 = st.columns(2)
 
         with col1:
@@ -153,7 +153,7 @@ def render_document_card(document: dict) -> None:
 
         st.divider()
 
-        # Document classification.
+        
         if isinstance(category_id, int) and not isinstance(category_id, bool):
             st.caption(f"Category ID: {category_id}")
         else:
@@ -161,7 +161,7 @@ def render_document_card(document: dict) -> None:
 
         st.caption(f"Created: {format_date(created_at)}")
 
-        # Document statuses.
+        
         status_col1, status_col2 = st.columns(2)
 
         with status_col1:
@@ -193,7 +193,7 @@ def render_document_card(document: dict) -> None:
             f"{visibility_icon} **Visibility:** {visibility_label}"
         )
 
-        # Approval is separate from visibility.
+      
         if approved_for_public is True:
             st.success("Approved for public access")
         elif approved_for_public is False:

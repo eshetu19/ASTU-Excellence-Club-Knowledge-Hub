@@ -16,18 +16,18 @@ from server.database.connection import Base
 
 
 class Document(Base):
-    """Database model for uploaded Knowledge Hub documents."""
+    
 
     __tablename__ = "documents"
 
-    # Primary key
+    
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
         index=True,
     )
 
-    # Document information
+    
     title: Mapped[str] = mapped_column(
         String(255),
         nullable=False,
@@ -59,7 +59,7 @@ class Document(Base):
         nullable=False,
     )
 
-    # Category relationship
+    
     category_id: Mapped[int] = mapped_column(
         ForeignKey("categories.id"),
         nullable=False,
@@ -71,7 +71,7 @@ class Document(Base):
         back_populates="documents",
     )
 
-    # Administrator ownership
+   
     admin_id: Mapped[int] = mapped_column(
         ForeignKey("admins.id"),
         nullable=False,
@@ -82,7 +82,7 @@ class Document(Base):
         "Admin",
     )
 
-    # RAG access-control metadata
+    
     visibility: Mapped[str] = mapped_column(
         String(20),
         default="private",
@@ -101,7 +101,7 @@ class Document(Base):
         nullable=False,
     )
 
-    # Document processing
+    
     processing_status: Mapped[str] = mapped_column(
         String(30),
         default="pending",
@@ -113,7 +113,7 @@ class Document(Base):
         nullable=True,
     )
 
-    # Timestamps
+    
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

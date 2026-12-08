@@ -17,10 +17,7 @@ def get_chat_service(
     request: Request,
     db: Session = Depends(get_db),
 ) -> ChatService:
-    """
-    Create ChatService using the shared AI models
-    initialized during application startup.
-    """
+   
 
     embed_model = getattr(
         request.app.state,
@@ -58,9 +55,6 @@ def ask_question(
     request_data: ChatRequest,
     service: ChatService = ChatServiceDependency,
 ):
-    """
-    Answer a student's question using approved
-    ASTU Excellence Club knowledge.
-    """
+    
 
     return service.ask_question(request_data)

@@ -12,17 +12,17 @@ from server.database.repositories.admin_repository import AdminRepository
 from server.models.admin import Admin
 
 
-# Extracts the bearer token from the Authorization header.
+
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_PREFIX}/auth/login"
 )
 
 
-# Reusable database dependency.
+
 DatabaseSession = Annotated[Session, Depends(get_db)]
 
 
-# Reusable token dependency.
+
 BearerToken = Annotated[str, Depends(oauth2_scheme)]
 
 
@@ -30,9 +30,7 @@ def get_current_admin(
     token: BearerToken,
     db: DatabaseSession,
 ) -> Admin:
-    """
-    Validate the JWT and retrieve the authenticated administrator.
-    """
+    
 
     unauthorized_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -71,9 +69,7 @@ def get_current_active_admin(
         Depends(get_current_admin),
     ],
 ) -> Admin:
-    """
-    Ensure the authenticated administrator account is active.
-    """
+    
 
     if not current_admin.is_active:
         raise HTTPException(
@@ -84,7 +80,7 @@ def get_current_active_admin(
     return current_admin
 
 
-# Convenient dependency alias for protected admin endpoints.
+
 CurrentAdmin = Annotated[
     Admin,
     Depends(get_current_active_admin),

@@ -6,13 +6,13 @@ from server.models.document import Document
 
 
 class DocumentRepository:
-    """Database operations for knowledge documents."""
+    
 
     def __init__(self, db: Session):
         self.db = db
 
     def create(self, **document_data) -> Document:
-        """Create a document database record."""
+        
 
         document = Document(**document_data)
 
@@ -23,7 +23,7 @@ class DocumentRepository:
         return document
 
     def get_by_id(self, document_id: int) -> Document | None:
-        """Retrieve a document by its primary key."""
+        
 
         return self.db.get(Document, document_id)
 
@@ -36,7 +36,7 @@ class DocumentRepository:
         processing_status: str | None = None,
         verification_status: str | None = None,
     ) -> list[Document]:
-        """Retrieve documents with pagination and optional filters."""
+        
 
         statement = select(Document)
 
@@ -76,7 +76,7 @@ class DocumentRepository:
         document: Document,
         update_data: dict,
     ) -> Document:
-        """Update selected fields of an existing document."""
+        
 
         for field, value in update_data.items():
             if hasattr(Document, field):
@@ -88,7 +88,7 @@ class DocumentRepository:
         return document
 
     def delete(self, document: Document) -> None:
-        """Delete a document database record."""
+        
 
         self.db.delete(document)
         self.db.flush()
@@ -100,7 +100,7 @@ class DocumentRepository:
         processing_status: str | None = None,
         verification_status: str | None = None,
     ) -> int:
-        """Count documents matching the supplied filters."""
+        
 
         statement = select(func.count()).select_from(Document)
 

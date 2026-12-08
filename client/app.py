@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def initialize_session_state() -> None:
-    """Initialize shared state for the current user session."""
+   
 
     defaults = {
         "selected_page": "Home",
@@ -25,7 +25,7 @@ def initialize_session_state() -> None:
 
 
 def render_selected_page(page_name: str) -> None:
-    """Load and render the selected application page."""
+    
 
     page_renderers = {
         "Home": "client.pages.home",
@@ -51,8 +51,8 @@ def render_selected_page(page_name: str) -> None:
 
 
 def main() -> None:
-    """Application entry point."""
-
+    
+    st.set_option("client.showSidebarNavigation", False)
     st.set_page_config(
         page_title="ASTU Excellence Club Knowledge Hub",
         page_icon="📚",

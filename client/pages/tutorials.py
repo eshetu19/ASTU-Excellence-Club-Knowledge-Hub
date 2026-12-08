@@ -3,18 +3,18 @@ import streamlit as st
 
 
 def render_intro() -> None:
-    """Introduce the tutorials section."""
+    
 
     st.title("Learning Tutorials")
 
     st.write(
-        "Discover educational materials, guides, and learning "
-        "resources shared through the ASTU Excellence Club."
+        "Find verified tutorials and learning resources in the "
+        "Knowledge Hub when they are available."
     )
 
 
 def render_empty_state() -> None:
-    """Display a message when tutorials are unavailable."""
+   
 
     with st.container(border=True):
 
@@ -32,7 +32,7 @@ def render_empty_state() -> None:
 
 
 def render() -> None:
-    """Render the tutorials page."""
+    
 
     render_intro()
 

@@ -6,3 +6,14 @@ Notes.md
 **/__pycache__/
 venv/
 __pycache__/
+Demo_admin.py
+prompts/
+# Runtime database
+storage/*.db
+storage/*.db-*
+
+# Generated vector index
+storage/vector_index/
+
+# Uploaded documents
+storage/uploads/

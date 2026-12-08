@@ -1,8 +1,5 @@
 
-import os
 from pathlib import Path
-
-from dotenv import load_dotenv
 
 from llama_index.embeddings.google_genai import GoogleGenAIEmbedding
 from llama_index.llms.google_genai import GoogleGenAI
@@ -20,6 +17,7 @@ from ai_engine.generation.response_generator import (
     generate_response,
     NO_EVIDENCE_RESPONSE,
 )
+from server.core.config import settings
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -30,23 +28,33 @@ SAMPLE_DOCUMENT_ID = "astu-excellence-club-sample-v1"
 
 
 def create_ai_models():
-    
-    load_dotenv()
+    if settings.AI_PROVIDER != "google_genai":
+        raise RuntimeError(
+            "Only the Google GenAI provider is supported."
+        )
 
-    api_key = os.getenv("GOOGLE_API_KEY")
-
-    if not api_key:
+    if (
+        settings.GOOGLE_API_KEY is None
+        or not settings.GOOGLE_API_KEY.get_secret_value()
+    ):
         raise RuntimeError(
             "GOOGLE_API_KEY is missing from the environment."
         )
 
+    api_key = settings.GOOGLE_API_KEY.get_secret_value()
+    embedding_model = settings.EMBEDDING_MODEL
+
+    
+    if not embedding_model.startswith("models/"):
+        embedding_model = f"models/{embedding_model}"
+
     embed_model = GoogleGenAIEmbedding(
-        model_name="models/gemini-embedding-001",
+        model_name=embedding_model,
         api_key=api_key,
     )
 
     llm = GoogleGenAI(
-        model="gemini-3.8-flash",
+        model=settings.AI_MODEL,
         api_key=api_key,
     )
 

@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 def get_categories() -> list[dict]:
-    """Retrieve available document categories."""
+    
 
     try:
         response = requests.get(
@@ -58,7 +58,7 @@ def validate_upload(
     uploaded_file,
     category_id: int | None,
 ) -> str | None:
-    """Validate document metadata and uploaded file."""
+   
 
     if not title or len(title.strip()) < 2:
         return "Document title must contain at least two characters."
@@ -108,7 +108,7 @@ def upload_document(
     uploaded_file,
     admin_token: str,
 ) -> dict:
-    """Upload a document to the authenticated FastAPI endpoint."""
+    
 
     if not admin_token:
         raise RuntimeError(
@@ -210,7 +210,7 @@ def upload_document(
 
 
 def render_upload_form() -> None:
-    """Render the administrator document upload interface."""
+    
 
     admin_token = st.session_state.get("admin_token")
 

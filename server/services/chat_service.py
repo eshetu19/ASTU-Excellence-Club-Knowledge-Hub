@@ -2,6 +2,7 @@
 import logging
 import uuid
 
+from google.genai.errors import APIError
 from llama_index.core import VectorStoreIndex
 from llama_index.core.base.embeddings.base import BaseEmbedding
 from llama_index.core.base.llms.base import BaseLLM
@@ -21,6 +22,7 @@ from ai_engine.retrieval.retriever import (
 
 from server.core.config import settings
 from server.core.exceptions import (
+    AIProviderUnavailableError,
     ApplicationValidationError,
     DocumentProcessingError,
 )
@@ -235,6 +237,19 @@ class ChatService:
 
         except (ApplicationValidationError, DocumentProcessingError):
             raise
+
+        except APIError as error:
+            if error.code in (429, 503):
+                logger.warning(
+                    "Google GenAI request temporarily unavailable (HTTP %s).",
+                    error.code,
+                )
+                raise AIProviderUnavailableError() from error
+
+            logger.exception("Google GenAI request failed.")
+            raise DocumentProcessingError(
+                "Unable to generate an answer. Please try again later."
+            ) from error
 
         except Exception as error:
             logger.exception(

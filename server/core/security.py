@@ -8,20 +8,16 @@ from pwdlib import PasswordHash
 from server.core.config import settings
 
 
-# Password hashing configuration
+
 password_hash = PasswordHash.recommended()
 
 
-# JWT configuration
+
 ALGORITHM = "HS256"
 
 
 def get_password_hash(password: str) -> str:
-    """
-    Generate a secure Argon2 password hash.
-
-    The original password is never stored.
-    """
+    
 
     return password_hash.hash(password)
 
@@ -30,9 +26,7 @@ def verify_password(
     plain_password: str,
     hashed_password: str,
 ) -> bool:
-    """
-    Verify a supplied password against its stored hash.
-    """
+    
 
     return password_hash.verify(
         plain_password,
@@ -44,11 +38,7 @@ def create_access_token(
     subject: str,
     expires_delta: timedelta | None = None,
 ) -> str:
-    """
-    Create a signed JWT access token.
-
-    The subject identifies the authenticated administrator.
-    """
+    
 
     now = datetime.now(timezone.utc)
 
@@ -75,12 +65,7 @@ def create_access_token(
 
 
 def decode_access_token(token: str) -> dict | None:
-    """
-    Verify and decode a JWT access token.
-
-    Returns the decoded payload if valid.
-    Returns None if the token is invalid or expired.
-    """
+    
 
     try:
         payload = jwt.decode(

@@ -5,7 +5,7 @@ import streamlit as st
 
 
 def format_relevance_score(score: object) -> str | None:
-    """Format a valid similarity score for display."""
+   
 
     if not isinstance(score, (int, float)):
         return None
@@ -17,7 +17,7 @@ def format_relevance_score(score: object) -> str | None:
 
 
 def render_source_citation(source: dict) -> None:
-    """Render an individual document citation."""
+    
 
     if not isinstance(source, dict):
         return
@@ -59,7 +59,7 @@ def render_source_citation(source: dict) -> None:
 
 
 def render_source_citations(sources: list) -> None:
-    """Render all unique source citations for an answer."""
+    
 
     if not isinstance(sources, list) or not sources:
         return
@@ -75,7 +75,7 @@ def render_source_citations(sources: list) -> None:
         document_id = source.get("document_id")
         page_number = source.get("page_number")
 
-        # Use document ID and page number to identify duplicates.
+        
         source_key = (document_id, page_number)
 
         if source_key in seen_sources:

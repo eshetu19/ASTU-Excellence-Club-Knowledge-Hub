@@ -3,19 +3,18 @@ import streamlit as st
 
 
 def render_intro() -> None:
-    """Introduce the divisions section."""
+   
 
     st.title("Club Divisions")
 
     st.write(
-        "Explore the different divisions of the ASTU Excellence "
-        "Club and learn about their responsibilities, activities, "
-        "and contributions."
+        "Browse verified ASTU Excellence Club division information "
+        "when it is added to the Knowledge Hub."
     )
 
 
 def render_empty_state() -> None:
-    """Display a message when division information is unavailable."""
+    
 
     with st.container(border=True):
 
@@ -33,7 +32,7 @@ def render_empty_state() -> None:
 
 
 def render() -> None:
-    """Render the club divisions page."""
+    
 
     render_intro()
 

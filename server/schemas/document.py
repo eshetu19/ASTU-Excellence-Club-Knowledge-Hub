@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class DocumentCreate(BaseModel):
-    """Validate administrator-supplied document metadata."""
+    
 
     model_config = ConfigDict(extra="forbid")
 
@@ -21,7 +21,7 @@ class DocumentCreate(BaseModel):
 
 
 class DocumentUpdate(BaseModel):
-    """Validate permitted document metadata updates."""
+    
 
     model_config = ConfigDict(extra="forbid")
 
@@ -40,7 +40,7 @@ class DocumentUpdate(BaseModel):
 
 
 class DocumentResponse(BaseModel):
-    """Document information returned by the API."""
+    
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -64,7 +64,7 @@ class DocumentResponse(BaseModel):
 
 
 class DocumentListResponse(BaseModel):
-    """Paginated document listing."""
+    
 
     items: list[DocumentResponse]
     total: int = Field(ge=0)

@@ -17,10 +17,7 @@ router = APIRouter(
 def list_categories(
     db: Session = Depends(get_db),
 ):
-    """
-    Return all active categories for public browsing.
-    """
-
+    
     statement = (
         select(Category)
         .where(Category.is_active.is_(True))

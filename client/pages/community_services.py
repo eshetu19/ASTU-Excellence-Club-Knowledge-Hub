@@ -3,19 +3,18 @@ import streamlit as st
 
 
 def render_intro() -> None:
-    """Introduce the community services section."""
+    
 
     st.title("Community Services")
 
     st.write(
-        "Discover the ASTU Excellence Club's community "
-        "initiatives, service activities, and opportunities "
-        "to contribute to the university and wider community."
+        "Browse verified information about ASTU Excellence Club "
+        "community services when it is available."
     )
 
 
 def render_empty_state() -> None:
-    """Display a message when no verified content is available."""
+   
 
     with st.container(border=True):
         st.markdown("### 🤝 Community initiatives")
@@ -32,7 +31,7 @@ def render_empty_state() -> None:
 
 
 def render() -> None:
-    """Render the community services page."""
+    
 
     render_intro()
 

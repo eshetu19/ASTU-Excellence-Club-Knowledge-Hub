@@ -13,18 +13,14 @@ from server.schemas.auth import AdminCreate, Token
 
 
 class AuthService:
-    """Business logic for administrator authentication."""
+    
 
     def __init__(self, db: Session):
         self.db = db
         self.admin_repository = AdminRepository(db)
 
     def create_admin(self, admin_data: AdminCreate) -> Admin:
-        """
-        Provision a new administrator account.
-
-        Passwords are hashed before persistence.
-        """
+        
 
         normalized_email = str(admin_data.email).strip().lower()
 
@@ -63,9 +59,7 @@ class AuthService:
         email: str,
         password: str,
     ) -> Token:
-        """
-        Authenticate an administrator and issue an access token.
-        """
+        
 
         normalized_email = email.strip().lower()
 
@@ -73,7 +67,7 @@ class AuthService:
             normalized_email
         )
 
-        # Use the same error for missing accounts and incorrect passwords.
+        
         if admin is None or not verify_password(
             password,
             admin.hashed_password,

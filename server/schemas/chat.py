@@ -3,7 +3,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ChatRequest(BaseModel):
-    """Validate student questions."""
+    
 
     model_config = ConfigDict(extra="forbid")
 
@@ -20,7 +20,7 @@ class ChatRequest(BaseModel):
 
 
 class SourceCitation(BaseModel):
-    """Represent a source supporting an AI answer."""
+    
 
     document_id: int
     document_title: str
@@ -30,7 +30,7 @@ class SourceCitation(BaseModel):
 
 
 class ChatResponse(BaseModel):
-    """Return an AI-generated answer with its sources."""
+    
 
     answer: str
 

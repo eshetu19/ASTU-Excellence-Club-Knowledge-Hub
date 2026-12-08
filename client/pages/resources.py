@@ -3,7 +3,7 @@ import streamlit as st
 
 
 def render_intro() -> None:
-    """Introduce the public resources section."""
+    
 
     st.title("Knowledge Resources")
 
@@ -14,7 +14,7 @@ def render_intro() -> None:
 
 
 def render_catalogue_notice() -> None:
-    """Explain the current availability of the public catalogue."""
+    
 
     with st.container(border=True):
         st.markdown("### 📂 Public resource catalogue")
@@ -31,7 +31,7 @@ def render_catalogue_notice() -> None:
 
 
 def render_assistant_section() -> None:
-    """Direct students to the currently available discovery method."""
+   
 
     st.subheader("Find information another way")
 
@@ -50,7 +50,7 @@ def render_assistant_section() -> None:
 
 
 def render() -> None:
-    """Render the resources page."""
+    
 
     render_intro()
 

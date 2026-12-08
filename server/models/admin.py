@@ -8,18 +8,18 @@ from server.database.connection import Base
 
 
 class Admin(Base):
-    """Database model for Knowledge Hub administrators."""
+    
 
     __tablename__ = "admins"
 
-    # Primary key
+    
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
         index=True,
     )
 
-    # Login identity
+    
     email: Mapped[str] = mapped_column(
         String(255),
         unique=True,
@@ -27,20 +27,20 @@ class Admin(Base):
         nullable=False,
     )
 
-    # Secure password hash
+    
     hashed_password: Mapped[str] = mapped_column(
         String(255),
         nullable=False,
     )
 
-    # Account status
+    
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
         nullable=False,
     )
 
-    # Account timestamps
+    
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

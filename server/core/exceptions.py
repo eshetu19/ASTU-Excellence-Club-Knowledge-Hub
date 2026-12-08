@@ -1,7 +1,6 @@
 
 class AppException(Exception):
-    """Base class for application-specific exceptions."""
-
+    
     status_code = 500
     error_code = "application_error"
     default_message = "An unexpected application error occurred."
@@ -12,7 +11,7 @@ class AppException(Exception):
 
 
 class AuthenticationError(AppException):
-    """Raised when authentication is missing or invalid."""
+    
 
     status_code = 401
     error_code = "authentication_error"
@@ -20,7 +19,7 @@ class AuthenticationError(AppException):
 
 
 class PermissionDeniedError(AppException):
-    """Raised when an authenticated user lacks permission."""
+    
 
     status_code = 403
     error_code = "permission_denied"
@@ -28,7 +27,7 @@ class PermissionDeniedError(AppException):
 
 
 class ResourceNotFoundError(AppException):
-    """Raised when a requested resource does not exist."""
+    
 
     status_code = 404
     error_code = "resource_not_found"
@@ -36,7 +35,7 @@ class ResourceNotFoundError(AppException):
 
 
 class ResourceConflictError(AppException):
-    """Raised when an operation conflicts with existing data."""
+    
 
     status_code = 409
     error_code = "resource_conflict"
@@ -44,7 +43,7 @@ class ResourceConflictError(AppException):
 
 
 class ApplicationValidationError(AppException):
-    """Raised when an application-level business rule is violated."""
+    
 
     status_code = 422
     error_code = "application_validation_error"
@@ -52,8 +51,18 @@ class ApplicationValidationError(AppException):
 
 
 class DocumentProcessingError(AppException):
-    """Raised when document ingestion or indexing fails."""
+    
 
     status_code = 500
     error_code = "document_processing_error"
     default_message = "Document processing failed. Please try again later."
+
+
+class AIProviderUnavailableError(AppException):
+    
+
+    status_code = 503
+    error_code = "ai_provider_unavailable"
+    default_message = (
+        "The AI assistant is temporarily unavailable. Please try again later."
+    )

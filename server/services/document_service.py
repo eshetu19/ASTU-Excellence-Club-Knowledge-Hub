@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 
 
 class DocumentService:
-    """Business logic for document management and AI ingestion."""
+    
 
     def __init__(
         self,
@@ -45,12 +45,9 @@ class DocumentService:
         self.embed_model = embed_model
         self.repository = DocumentRepository(db)
 
-    # ---------------------------------------------------------
-    # Validation helpers
-    # ---------------------------------------------------------
-
+    
     def _get_category(self, category_id: int) -> Category:
-        """Retrieve an active document category."""
+        
 
         category = self.db.get(Category, category_id)
 
@@ -65,14 +62,14 @@ class DocumentService:
         self,
         file: UploadFile,
     ) -> tuple[str, str, bytes]:
-        """Validate an uploaded file and return its safe metadata."""
+        
 
         if not file.filename:
             raise ApplicationValidationError(
                 "A filename is required."
             )
 
-        # Handle both Windows and Unix-style filename paths.
+       
         original_filename = file.filename.replace("\\", "/").rsplit(
             "/", 1
         )[-1]
@@ -129,20 +126,14 @@ class DocumentService:
 
         return original_filename, extension, contents
 
-    # ---------------------------------------------------------
-    # Document upload
-    # ---------------------------------------------------------
-
+    
     def upload_document(
         self,
         file: UploadFile,
         document_data: DocumentCreate,
         admin_id: int,
     ) -> Document:
-        """
-        Store an original document, create its database record,
-        and initiate AI ingestion.
-        """
+        
 
         category = self._get_category(document_data.category_id)
 
@@ -157,7 +148,7 @@ class DocumentService:
                 "Document title must contain at least two characters."
             )
 
-        # Never use the original filename as the storage filename.
+       
         stored_filename = f"{uuid.uuid4().hex}{extension}"
 
         upload_dir = Path(settings.UPLOAD_DIR)
@@ -194,22 +185,19 @@ class DocumentService:
 
             raise
 
-        # Ingestion is separate from the database transaction.
+        
         try:
             self.process_document(document.id)
 
         except DocumentProcessingError:
-            # The document record remains available with failed status.
+            
             document = self.get_document(document.id)
 
         return document
 
-    # ---------------------------------------------------------
-    # AI ingestion
-    # ---------------------------------------------------------
-
+    
     def process_document(self, document_id: int) -> Document:
-        """Ingest a document and update its processing status."""
+        
 
         document = self.get_document(document_id)
 
@@ -258,7 +246,7 @@ class DocumentService:
                 document_id,
             )
 
-            # Attempt to remove partially indexed content.
+            
             try:
                 self._remove_from_vector_index(document_id)
             except Exception:
@@ -277,18 +265,12 @@ class DocumentService:
 
             raise DocumentProcessingError() from error
 
-    # ---------------------------------------------------------
-    # Vector index cleanup
-    # ---------------------------------------------------------
-
+    
     def _remove_from_vector_index(
         self,
         document_id: int,
     ) -> None:
-        """
-        Remove all indexed source documents belonging to a
-        database document, including individual PDF pages.
-        """
+        
 
         index_dir = Path(settings.VECTOR_STORE_DIR)
 
@@ -325,12 +307,9 @@ class DocumentService:
                 persist_dir=str(index_dir)
             )
 
-    # ---------------------------------------------------------
-    # Retrieval and pagination
-    # ---------------------------------------------------------
-
+    
     def get_document(self, document_id: int) -> Document:
-        """Retrieve a document or raise a not-found exception."""
+        
 
         document = self.repository.get_by_id(document_id)
 
@@ -350,7 +329,7 @@ class DocumentService:
         processing_status: str | None = None,
         verification_status: str | None = None,
     ) -> DocumentListResponse:
-        """Retrieve filtered and paginated documents."""
+        
 
         if page < 1:
             raise ApplicationValidationError(
@@ -387,16 +366,13 @@ class DocumentService:
             total_pages=total_pages,
         )
 
-    # ---------------------------------------------------------
-    # Document updates
-    # ---------------------------------------------------------
-
+    
     def update_document(
         self,
         document_id: int,
         update_data: DocumentUpdate,
     ) -> Document:
-        """Update permitted document metadata."""
+        
 
         document = self.get_document(document_id)
 
@@ -422,7 +398,7 @@ class DocumentService:
             self._get_category(changes["category_id"])
 
         if changes.get("visibility") == "private":
-            # A later public transition requires fresh approval.
+           
             changes["approved_for_public"] = False
 
         elif changes.get("visibility") == "public":
@@ -445,15 +421,9 @@ class DocumentService:
 
         return document
 
-    # ---------------------------------------------------------
-    # Public approval
-    # ---------------------------------------------------------
-
+    
     def approve_document(self, document_id: int) -> Document:
-        """
-        Verify and approve a successfully processed document
-        for public access.
-        """
+        
 
         document = self.get_document(document_id)
 
@@ -471,16 +441,13 @@ class DocumentService:
 
         return document
 
-    # ---------------------------------------------------------
-    # Document deletion
-    # ---------------------------------------------------------
-
+    
     def delete_document(self, document_id: int) -> None:
-        """Delete a document and coordinate index/file cleanup."""
+        
 
         document = self.get_document(document_id)
 
-        # Remove indexed content before deleting the database record.
+        
         self._remove_from_vector_index(document_id)
 
         file_path = Path(document.file_path)
@@ -488,7 +455,7 @@ class DocumentService:
         self.repository.delete(document)
         self.db.commit()
 
-        # Remove the original file after the database commit.
+        
         try:
             file_path.unlink(missing_ok=True)
         except OSError:

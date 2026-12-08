@@ -18,8 +18,7 @@ from server.core.config import settings
 from server.core.exceptions import AppException
 from server.database.connection import Base, engine
 
-# Import models so SQLAlchemy registers their tables
-# before create_all() executes.
+
 from server.models.admin import Admin
 from server.models.category import Category
 from server.models.document import Document
@@ -30,34 +29,31 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """
-    Initialize shared application resources at startup
-    and release references during shutdown.
-    """
+    
 
     logger.info("Starting %s...", settings.APP_NAME)
 
-    # Ensure the storage directory exists before SQLite
-    # creates its database file.
+    
+    
     settings.UPLOAD_DIR.mkdir(
         parents=True,
         exist_ok=True,
     )
 
-    # Initialize shared Gemini models.
+    
     embed_model, llm = create_ai_models()
 
     app.state.embed_model = embed_model
     app.state.llm = llm
 
-    # Create database tables that do not already exist.
+    
     Base.metadata.create_all(bind=engine)
 
     logger.info("Application startup completed.")
 
     yield
 
-    # Release application references during shutdown.
+    
     app.state.embed_model = None
     app.state.llm = None
 
@@ -76,19 +72,13 @@ app = FastAPI(
 )
 
 
-# ---------------------------------------------------------
-# Global application exception handling
-# ---------------------------------------------------------
 
 @app.exception_handler(AppException)
 async def handle_application_exception(
     request: Request,
     error: AppException,
 ):
-    """
-    Convert application exceptions into consistent
-    JSON error responses.
-    """
+    
 
     return JSONResponse(
         status_code=error.status_code,
@@ -101,9 +91,6 @@ async def handle_application_exception(
     )
 
 
-# ---------------------------------------------------------
-# API router registration
-# ---------------------------------------------------------
 
 app.include_router(
     health.router,
@@ -131,9 +118,6 @@ app.include_router(
 )
 
 
-# ---------------------------------------------------------
-# Root endpoint
-# ---------------------------------------------------------
 
 @app.get("/", tags=["Root"])
 def root():

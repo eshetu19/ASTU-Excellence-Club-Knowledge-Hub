@@ -36,10 +36,7 @@ def get_document_service(
     request: Request,
     db: Session = Depends(get_db),
 ) -> DocumentService:
-    """
-    Build the document service using the shared
-    application embedding model.
-    """
+    
 
     embed_model = getattr(
         request.app.state,
@@ -84,10 +81,7 @@ def list_documents(
     ] | None = None,
     service: DocumentService = DocumentServiceDependency,
 ):
-    """
-    List documents with optional filters.
-    Only authenticated administrators can access this endpoint.
-    """
+    
 
     return service.list_documents(
         page=page,
@@ -108,9 +102,7 @@ def get_document(
     current_admin: CurrentAdmin,
     service: DocumentService = DocumentServiceDependency,
 ):
-    """
-    Retrieve one document by its database ID.
-    """
+    
 
     return service.get_document(document_id)
 
@@ -130,9 +122,7 @@ def upload_document(
     ),
     service: DocumentService = DocumentServiceDependency,
 ):
-    """
-    Upload a document and start its ingestion process.
-    """
+    
 
     document_data = DocumentCreate(
         title=title,
@@ -157,9 +147,7 @@ def update_document(
     current_admin: CurrentAdmin,
     service: DocumentService = DocumentServiceDependency,
 ):
-    """
-    Update document metadata.
-    """
+    
 
     return service.update_document(
         document_id=document_id,
@@ -176,10 +164,7 @@ def approve_document(
     current_admin: CurrentAdmin,
     service: DocumentService = DocumentServiceDependency,
 ):
-    """
-    Verify and approve a successfully processed document
-    for public knowledge-base access.
-    """
+    
 
     return service.approve_document(document_id)
 
@@ -193,9 +178,7 @@ def process_document(
     current_admin: CurrentAdmin,
     service: DocumentService = DocumentServiceDependency,
 ):
-    """
-    Retry processing a document that has not completed ingestion.
-    """
+    
 
     return service.process_document(document_id)
 
@@ -209,9 +192,7 @@ def delete_document(
     current_admin: CurrentAdmin,
     service: DocumentService = DocumentServiceDependency,
 ):
-    """
-    Delete the document, its indexed content, and its stored file.
-    """
+    
 
     service.delete_document(document_id)
 

@@ -24,7 +24,7 @@ def render_intro() -> None:
 
 
 def render() -> None:
-    """Render the student AI assistant page."""
+    
 
     render_intro()
 

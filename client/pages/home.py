@@ -3,65 +3,38 @@ import streamlit as st
 
 
 def navigate_to(page_name: str) -> None:
-    """Navigate to another application page."""
-
     st.session_state.selected_page = page_name
-
+    st.session_state.navigation_selection = page_name
     st.rerun()
 
 
 def render_hero_section() -> None:
-    """Render the Knowledge Hub introduction."""
+    
+
+    hero_html = (
+        '<div style="padding: 38px 32px; border-radius: 14px; '
+        'background: linear-gradient(120deg, #142D4E, #234D72); '
+        'color: white; margin-bottom: 28px;">'
+        '<p style="color: #B8D8EF; font-size: 13px; font-weight: 600; '
+        'letter-spacing: 2px; text-transform: uppercase;">'
+        'ASTU Excellence Club</p>'
+        '<h1 style="color: white; font-size: 36px; margin-bottom: 12px;">'
+        'Your Knowledge Hub</h1>'
+        '<p style="color: #E0EAF3; font-size: 16px; max-width: 650px; '
+        'line-height: 1.7;">'
+        'Discover verified club information, explore learning resources, '
+        'and get reliable answers to your questions — all in one place.'
+        '</p></div>'
+    )
 
     st.markdown(
-        """
-        <div style="
-            padding: 38px 32px;
-            border-radius: 14px;
-            background: linear-gradient(
-                120deg,
-                #142D4E,
-                #234D72
-            );
-            color: white;
-            margin-bottom: 28px;
-        ">
-            <p style="
-                color: #B8D8EF;
-                font-size: 13px;
-                font-weight: 600;
-                letter-spacing: 2px;
-                text-transform: uppercase;
-            ">
-                ASTU Excellence Club
-            </p>
-
-            <h1 style="
-                color: white;
-                font-size: 36px;
-                margin-bottom: 12px;
-            ">
-                Your Knowledge Hub
-            </h1>
-
-            <p style="
-                color: #E0EAF3;
-                font-size: 16px;
-                max-width: 650px;
-                line-height: 1.7;
-            ">
-                Discover club information, explore learning resources,
-                and get reliable answers to your questions — all
-                in one place.
-            </p>
-        </div>
-        """,
+        hero_html,
         unsafe_allow_html=True,
     )
 
 
 def render_assistant_section() -> None:
-    """Introduce the AI knowledge assistant."""
+    
 
     st.subheader("Your AI Knowledge Assistant")
 
@@ -80,7 +53,7 @@ def render_assistant_section() -> None:
 
 
 def render_feature_cards() -> None:
-    """Display the main knowledge hub features."""
+   
 
     st.subheader("Explore the Knowledge Hub")
 
@@ -89,8 +62,8 @@ def render_feature_cards() -> None:
             "icon": "🏛️",
             "title": "Club Divisions",
             "description": (
-                "Explore the club's divisions and "
-                "learn about their responsibilities."
+                "View verified division information added "
+                "to the Knowledge Hub."
             ),
             "page": "Divisions",
         },
@@ -98,8 +71,8 @@ def render_feature_cards() -> None:
             "icon": "📚",
             "title": "Tutorials",
             "description": (
-                "Discover learning materials and "
-                "educational opportunities."
+                "Browse verified tutorials and learning "
+                "materials when available."
             ),
             "page": "Tutorials",
         },
@@ -107,8 +80,8 @@ def render_feature_cards() -> None:
             "icon": "🤝",
             "title": "Community Services",
             "description": (
-                "Explore community initiatives and "
-                "club service information."
+                "Find verified information about community "
+                "services when available."
             ),
             "page": "Community Services",
         },
@@ -116,8 +89,8 @@ def render_feature_cards() -> None:
             "icon": "📂",
             "title": "Resources",
             "description": (
-                "Browse available documents and "
-                "official knowledge resources."
+                "Check for approved knowledge resources "
+                "in the public catalogue."
             ),
             "page": "Resources",
         },
@@ -146,7 +119,7 @@ def render_feature_cards() -> None:
 
 
 def render_information_section() -> None:
-    """Explain how students can use the Knowledge Hub."""
+  
 
     st.divider()
 
@@ -156,7 +129,7 @@ def render_information_section() -> None:
         (
             "01",
             "Explore",
-            "Browse the available club information and resources.",
+            "Browse verified club information and resources when available.",
         ),
         (
             "02",
@@ -188,7 +161,7 @@ def render_information_section() -> None:
 
 
 def render() -> None:
-    """Render the Knowledge Hub landing page."""
+    
 
     st.title("Welcome to the Knowledge Hub")
 
