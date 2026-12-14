@@ -1,0 +1,168 @@
+ASTU EXCELLENCE CLUB PROVISIONAL KNOWLEDGE DOCUMENT
+Status: PROVISIONAL — NOT OFFICIALLY VERIFIED
+Source: Information provided by a club participant & sample technical curriculum roadmaps
+Intended use: Initial testing of the ASTU Excellence Club Knowledge Hub ingestion and RAG pipeline
+Last updated: 14 December 2026
+
+================================================================================
+1. CLUB OVERVIEW
+================================================================================
+
+The ASTU Excellence Club is a recognized student organization at Adama Science and Technology University (ASTU). Established in 2017 Ethiopian Calendar (E.C.) by a group of students, the club originally focused on supporting peers through tutorials in Science, Technology, Engineering, and Mathematics (STEM) courses.
+
+Following its first year, the club expanded its membership, earned formal recognition from the university administration, and broadened its mission. Today, alongside academic STEM tutorials, the club provides practical computational skills development in competitive programming, software development, data science, artificial intelligence, and cybersecurity.
+
+================================================================================
+2. DIVISIONS
+================================================================================
+
+The club currently operates through six specialized divisions:
+
+- Competitive Programming and Development (CPD) Division: Focuses on algorithmic problem-solving, data structures, and coding competitions.
+- Development (Dev) Division: Focuses on software engineering, web/mobile application development, and real-world project building.
+- Cybersecurity Division: Focuses on information security, ethical hacking, network defense, and Capture The Flag (CTF) competitions.
+- Data Science Division: Focuses on data analysis, statistical modeling, visualization, and big data workflows.
+- Artificial Intelligence (AI) Division: Focuses on machine learning, deep learning, large language models (LLMs), and AI engineering.
+- Social Media and Marketing Division: Focuses on club outreach, event promotion, branding, and digital communications.
+
+Note: Detailed leadership structures and division-specific internal workflows have not yet been officially documented in this provisional source.
+
+================================================================================
+3. ACTIVITIES AND PROGRAMS
+================================================================================
+
+3.1 Tutorials for University Students
+- Academic Support: Peer-led tutorials for freshman students covering core STEM subjects.
+- Programming Foundations: Introductory and intermediate programming sessions in Python and C++.
+
+3.2 Community Education Support
+- High School Outreach: Foundational courses delivered to students in local community high schools.
+- Matriculation Preparation: Targeted training sessions to help Grade 12 students prepare for national matriculation examinations.
+
+3.3 Career Development and Networking
+- Professional Growth: Workshops, tech talks, hackathon preparation, and peer-to-industry networking opportunities.
+
+Note: Specific program schedules, room locations, and semester availability are subject to verification each academic term.
+
+================================================================================
+4. SIX-MONTH TECHNICAL LEARNING ROADMAPS
+================================================================================
+
+Note: The following six-month roadmaps serve as structured sample learning paths for testing RAG retrieval on learning-path queries. Official division syllabi may vary.
+
+4.1 AI Engineering 6-Month Roadmap
+- Month 1: Python & Data Foundations
+  * Python for software engineering (type hinting, async programming, virtual environments).
+  * Data manipulation and numerical computing using NumPy and Pandas.
+  * API fundamentals (REST, JSON, HTTP requests) and Git/GitHub version control.
+- Month 2: Machine Learning & Deep Learning Core
+  * Supervised and unsupervised learning concepts using Scikit-Learn.
+  * Neural network fundamentals, backpropagation, and PyTorch basics.
+  * Understanding embeddings, vector representations, and semantic similarity.
+- Month 3: Large Language Models (LLMs) & Prompt Engineering
+  * Working with foundation model APIs (Gemini, OpenAI, open-weights models).
+  * Structured outputs, function calling/tool use, and prompt optimization techniques.
+  * Tokenization, context windows, and model temperature/parameter tuning.
+- Month 4: Retrieval-Augmented Generation (RAG) Systems
+  * Document ingestion, parsing (PDF, Markdown, text), and chunking strategies.
+  * Vector databases (Chroma, FAISS, Qdrant) and hybrid search (keyword + semantic).
+  * Building end-to-end RAG pipelines using frameworks like LlamaIndex or LangChain.
+- Month 5: AI Agents & Orchestration
+  * Agentic workflows: query decomposition, multi-step reasoning, and self-reflection.
+  * Integrating custom tools, memory management, and external data sources.
+  * Evaluating AI systems (faithfulness, answer relevance, latency, and hallucination checks).
+- Month 6: Deployment, MLOps & Capstone Project
+  * Serving AI backends with FastAPI and building interactive UIs with Streamlit or React.
+  * Containerization with Docker, basic CI/CD, and API rate-limit/cost optimization.
+  * Capstone: Build, evaluate, and deploy a production-ready agentic RAG application.
+
+4.2 Cybersecurity 6-Month Roadmap
+- Month 1: Networking & Operating System Fundamentals
+  * OSI & TCP/IP models, subnetting, DNS, HTTP/HTTPS, and packet analysis with Wireshark.
+  * Linux command-line administration, file permissions, bash scripting, and process management.
+  * Windows internals, Active Directory basics, and virtualization setup (VirtualBox/VMware).
+- Month 2: Security Principles & Cryptography
+  * CIA Triad (Confidentiality, Integrity, Availability), threat modeling, and risk assessment.
+  * Symmetric/asymmetric encryption, hashing algorithms, PKI, and TLS/SSL handshakes.
+  * Python scripting for security automation and log parsing.
+- Month 3: Web Application Security
+  * OWASP Top 10 vulnerabilities (SQL Injection, XSS, CSRF, IDOR, SSRF).
+  * Using web proxy tools (Burp Suite, OWASP ZAP) to intercept and analyze traffic.
+  * Secure authentication mechanisms (OAuth, JWT, session management) and remediation.
+- Month 4: Network Security & Penetration Testing
+  * Reconnaissance, scanning, and enumeration using Nmap and Nikto.
+  * Exploitation fundamentals, privilege escalation (Linux/Windows), and Metasploit basics.
+  * Wireless security concepts and firewall/IDS/IPS rule configurations.
+- Month 5: Defensive Security (Blue Team) & Incident Response
+  * Security Operations Center (SOC) workflows, SIEM fundamentals, and log analysis.
+  * Malware analysis basics, digital forensics, and incident response playbooks.
+  * Hardening servers, endpoints, and cloud environments.
+- Month 6: Capture The Flag (CTF) & Capstone Assessment
+  * Practicing end-to-end challenges on platforms like TryHackMe, Hack The Box, and PicoCTF.
+  * Writing professional vulnerability assessment and penetration testing reports.
+  * Capstone: Complete a simulated full-scope CTF machine or defensive incident investigation.
+
+4.3 Competitive Programming (CPD) 6-Month Roadmap
+- Month 1: Language Mastery & Complexity Analysis
+  * Proficiency in C++ (recommended for speed) or Python; fast I/O techniques.
+  * Time and space complexity analysis (Big-O notation) and constraint estimation.
+  * C++ Standard Template Library (STL): vectors, sets, maps, pairs, queues, and priority queues.
+- Month 2: Basic Algorithms & Problem-Solving Patterns
+  * Sorting algorithms, custom comparators, and binary search (including binary search on answer).
+  * Two-pointer technique, sliding window, prefix sums, and difference arrays.
+  * Greedy algorithms and constructive problem-solving strategies.
+- Month 3: Recursion, Backtracking & Number Theory
+  * Recursive thinking, divide-and-conquer, and backtracking (subsets, permutations, N-Queens).
+  * Modular arithmetic, prime sieves (Sieve of Eratosthenes), GCD/LCM, and binary exponentiation.
+  * Combinatorics basics (factorials, nCr modulo prime) and bit manipulation tricks.
+- Month 4: Graph Theory Fundamentals
+  * Graph representations (adjacency list/matrix), Breadth-First Search (BFS), and Depth-First Search (DFS).
+  * Connected components, cycle detection, bipartite checking, and topological sorting.
+  * Shortest path algorithms: Dijkstra’s, Bellman-Ford, and Floyd-Warshall.
+- Month 5: Dynamic Programming (DP)
+  * Memoization vs. tabulation, state definition, and transition formulation.
+  * Classic 1D/2D DP problems: Knapsack, Longest Increasing Subsequence (LIS), Longest Common Subsequence (LCS), and grid paths.
+  * Introduction to DP on trees and bitmask DP.
+- Month 6: Advanced Data Structures & Contest Simulation
+  * Disjoint Set Union (DSU / Union-Find) and Minimum Spanning Trees (Kruskal’s/Prim’s).
+  * Range queries: Segment Trees and Fenwick Trees (Binary Indexed Trees).
+  * Capstone: Participate in weekly rated contests (Codeforces, AtCoder, LeetCode) and upsolve missed problems.
+
+================================================================================
+5. MEMBERSHIP
+================================================================================
+
+- General Club Membership: Students generally need a cumulative grade point average (CGPA) of 3.5 or above to become full members of the ASTU Excellence Club.
+- Division Participation: The 3.5 CGPA requirement is not mandatory for joining and participating in the club’s individual divisions.
+
+Note: Official membership application windows, selection procedures, and division-specific onboarding requirements have not yet been verified by an authorized club administrator.
+
+================================================================================
+6. COMMUNICATION CHANNELS
+================================================================================
+
+- Telegram Channel: https://t.me/ASTU_Excellence
+
+Note: Channel ownership, active status, and additional official contact channels are pending independent verification.
+
+================================================================================
+7. INFORMATION PENDING VERIFICATION
+================================================================================
+
+The following details require confirmation from an authorized ASTU Excellence Club representative:
+
+- Official mission, vision, and charter objectives.
+- Current executive committee and division leadership structure.
+- Official membership registration dates and selection criteria.
+- Current academic semester tutorial schedules and partner high schools.
+- Official validation of the 6-month division learning roadmaps.
+
+================================================================================
+DOCUMENT STATUS AND USAGE METADATA
+================================================================================
+
+This document is a provisional knowledge base artifact compiled from participant-supplied details and structured technical roadmaps for testing the ASTU Excellence Club Knowledge Hub RAG pipeline. It must not be presented as an official university or club publication.
+
+- Document Status: Provisional
+- Public Approval: False
+- Primary RAG Test Coverage: Club overview, division list, membership policy, and 6-month learning paths (AI Engineering, Cybersecurity, Competitive Programming).

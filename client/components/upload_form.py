@@ -14,12 +14,13 @@ REQUEST_TIMEOUT = 60
 MAX_UPLOAD_SIZE_MB = 10
 ALLOWED_EXTENSIONS = {".pdf", ".txt"}
 
+VALID_REVIEW_STATUSES = {"pending", "approved", "rejected"}
+VALID_PROCESSING_STATUSES = {"pending", "processing", "completed", "failed"}
+
 logger = logging.getLogger(__name__)
 
 
 def get_categories() -> list[dict]:
-    
-
     try:
         response = requests.get(
             CATEGORIES_ENDPOINT,
@@ -58,7 +59,6 @@ def validate_upload(
     uploaded_file,
     category_id: int | None,
 ) -> str | None:
-   
 
     if not title or len(title.strip()) < 2:
         return "Document title must contain at least two characters."
@@ -104,11 +104,9 @@ def validate_upload(
 def upload_document(
     title: str,
     category_id: int,
-    visibility: str,
     uploaded_file,
     admin_token: str,
 ) -> dict:
-    
 
     if not admin_token:
         raise RuntimeError(
@@ -122,7 +120,6 @@ def upload_document(
     data = {
         "title": title.strip(),
         "category_id": str(category_id),
-        "visibility": visibility,
     }
 
     extension = Path(uploaded_file.name).suffix.lower()
@@ -156,15 +153,26 @@ def upload_document(
         required_fields = {
             "id",
             "title",
+            "review_status",
             "processing_status",
-            "verification_status",
-            "approved_for_public",
         }
 
         if not required_fields.issubset(result):
             raise ValueError(
                 "Upload response is missing required fields."
             )
+
+        if not isinstance(result["id"], int):
+            raise ValueError("Invalid document ID in upload response.")
+
+        if not isinstance(result["title"], str):
+            raise ValueError("Invalid document title in upload response.")
+
+        if result["review_status"] not in VALID_REVIEW_STATUSES:
+            raise ValueError("Invalid review status in upload response.")
+
+        if result["processing_status"] not in VALID_PROCESSING_STATUSES:
+            raise ValueError("Invalid processing status in upload response.")
 
         return result
 
@@ -185,7 +193,10 @@ def upload_document(
         status_code = error.response.status_code
 
         if status_code == 401:
-            message = "Your administrator session has expired. Please log in again."
+            message = (
+                "Your administrator session has expired. "
+                "Please log in again."
+            )
         elif status_code == 403:
             message = "You do not have permission to upload documents."
         elif status_code == 413:
@@ -210,7 +221,6 @@ def upload_document(
 
 
 def render_upload_form() -> None:
-    
 
     admin_token = st.session_state.get("admin_token")
 
@@ -261,15 +271,6 @@ def render_upload_form() -> None:
             options=list(category_options.keys()),
         )
 
-        visibility = st.selectbox(
-            "Initial visibility",
-            options=["private", "public"],
-            help=(
-                "Public visibility does not bypass "
-                "the administrator approval process."
-            ),
-        )
-
         uploaded_file = st.file_uploader(
             "Select document",
             type=["pdf", "txt"],
@@ -303,7 +304,6 @@ def render_upload_form() -> None:
             result = upload_document(
                 title=title,
                 category_id=category_id,
-                visibility=visibility,
                 uploaded_file=uploaded_file,
                 admin_token=admin_token,
             )
@@ -317,7 +317,24 @@ def render_upload_form() -> None:
     st.markdown(f"**Document:** {result['title']}")
     st.markdown(f"**Document ID:** {result['id']}")
 
+    review_status = result["review_status"]
     processing_status = result["processing_status"]
+
+    st.markdown(f"**Review status:** {review_status.title()}")
+
+    if review_status == "pending":
+        st.info(
+            "This document is awaiting administrator review. "
+            "It is not available to students until approved."
+        )
+    elif review_status == "approved":
+        st.success("This document has been approved.")
+    else:
+        st.warning("This document has been rejected.")
+
+    st.markdown(
+        f"**Processing status:** {processing_status.title()}"
+    )
 
     if processing_status == "completed":
         st.success("Document successfully processed and indexed.")
@@ -328,20 +345,8 @@ def render_upload_form() -> None:
             "You can retry processing from the Admin Dashboard."
         )
 
+    elif processing_status == "processing":
+        st.info("Document processing is still in progress.")
+
     else:
-        st.info(
-            f"Document processing status: {processing_status}"
-        )
-
-    st.caption(
-        f"Verification: {result['verification_status']}"
-    )
-
-    st.caption(
-        "Public approval: "
-        + (
-            "Approved"
-            if result["approved_for_public"]
-            else "Not approved"
-        )
-    )
+        st.info("Document processing is pending.")

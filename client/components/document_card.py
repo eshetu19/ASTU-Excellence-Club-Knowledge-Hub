@@ -16,22 +16,29 @@ FILE_ICONS = {
     "pptx": "📊",
 }
 
+REVIEW_STATUS_PRESENTATION = {
+    "pending": ("⏳", "Pending"),
+    "approved": ("✅", "Approved"),
+    "rejected": ("❌", "Rejected"),
+}
 
-STATUS_PRESENTATION = {
+PROCESSING_STATUS_PRESENTATION = {
     "pending": ("⏳", "Pending"),
     "processing": ("🔄", "Processing"),
     "completed": ("✅", "Completed"),
     "failed": ("❌", "Failed"),
-    "provisional": ("🟡", "Provisional"),
-    "verified": ("✅", "Verified"),
-    "private": ("🔒", "Private"),
-    "public": ("🌐", "Public"),
+}
+
+REJECTION_CATEGORY_LABELS = {
+    "confidential_info": "Confidential information",
+    "inaccurate_or_outdated": "Inaccurate or outdated information",
+    "not_relevant": "Not relevant to the Knowledge Hub",
+    "incomplete_or_unreadable": "Incomplete or unreadable document",
+    "other": "Other",
 }
 
 
 def format_file_size(size: object) -> str:
-    
-
     if (
         not isinstance(size, (int, float))
         or isinstance(size, bool)
@@ -55,8 +62,6 @@ def format_file_size(size: object) -> str:
 
 
 def format_date(date_value: object) -> str:
-    
-
     if isinstance(date_value, datetime):
         return date_value.strftime("%b %d, %Y")
 
@@ -72,26 +77,7 @@ def format_date(date_value: object) -> str:
     return "Date unavailable"
 
 
-def get_status_color(status: str) -> str:
-    
-
-    colors = {
-        "completed": "green",
-        "verified": "green",
-        "public": "blue",
-        "processing": "blue",
-        "pending": "orange",
-        "provisional": "orange",
-        "failed": "red",
-        "private": "gray",
-    }
-
-    return colors.get(status.lower(), "gray")
-
-
 def render_document_card(document: dict) -> None:
-    
-
     if not isinstance(document, dict):
         return
 
@@ -100,10 +86,11 @@ def render_document_card(document: dict) -> None:
     file_type = document.get("file_type")
     file_size = document.get("file_size")
     category_id = document.get("category_id")
-    visibility = document.get("visibility")
-    verification_status = document.get("verification_status")
-    approved_for_public = document.get("approved_for_public")
+    review_status = document.get("review_status")
+    rejection_category = document.get("rejection_category")
+    rejection_reason = document.get("rejection_reason")
     processing_status = document.get("processing_status")
+    processing_error = document.get("processing_error")
     created_at = document.get("created_at")
 
     if not isinstance(title, str) or not title.strip():
@@ -118,27 +105,21 @@ def render_document_card(document: dict) -> None:
     file_type = file_type.lower().lstrip(".")
     file_icon = FILE_ICONS.get(file_type, "📁")
 
-    if not isinstance(visibility, str):
-        visibility = "unknown"
-
-    if not isinstance(verification_status, str):
-        verification_status = "unknown"
+    if not isinstance(review_status, str):
+        review_status = "unknown"
+    else:
+        review_status = review_status.lower()
 
     if not isinstance(processing_status, str):
         processing_status = "unknown"
-
-    visibility = visibility.lower()
-    verification_status = verification_status.lower()
-    processing_status = processing_status.lower()
+    else:
+        processing_status = processing_status.lower()
 
     with st.container(border=True):
 
-       
         st.markdown(f"### {file_icon} {title}")
-
         st.caption(filename)
 
-        
         col1, col2 = st.columns(2)
 
         with col1:
@@ -153,19 +134,32 @@ def render_document_card(document: dict) -> None:
 
         st.divider()
 
-        
-        if isinstance(category_id, int) and not isinstance(category_id, bool):
+        if (
+            isinstance(category_id, int)
+            and not isinstance(category_id, bool)
+        ):
             st.caption(f"Category ID: {category_id}")
         else:
             st.caption("Category unavailable")
 
         st.caption(f"Created: {format_date(created_at)}")
 
-        
+        st.divider()
+
         status_col1, status_col2 = st.columns(2)
 
         with status_col1:
-            icon, label = STATUS_PRESENTATION.get(
+            icon, label = REVIEW_STATUS_PRESENTATION.get(
+                review_status,
+                ("⚪", "Unknown"),
+            )
+
+            st.markdown(
+                f"{icon} **Review status:** {label}"
+            )
+
+        with status_col2:
+            icon, label = PROCESSING_STATUS_PRESENTATION.get(
                 processing_status,
                 ("⚪", "Unknown"),
             )
@@ -174,29 +168,41 @@ def render_document_card(document: dict) -> None:
                 f"{icon} **Processing:** {label}"
             )
 
-        with status_col2:
-            icon, label = STATUS_PRESENTATION.get(
-                verification_status,
-                ("⚪", "Unknown"),
+        if review_status == "approved":
+            st.success(
+                "This document has been approved for student access."
             )
 
-            st.markdown(
-                f"{icon} **Verification:** {label}"
+        elif review_status == "pending":
+            st.info(
+                "This document is awaiting administrator review."
             )
 
-        visibility_icon, visibility_label = STATUS_PRESENTATION.get(
-            visibility,
-            ("⚪", "Unknown"),
-        )
+        elif review_status == "rejected":
+            st.error("This document has been rejected.")
 
-        st.markdown(
-            f"{visibility_icon} **Visibility:** {visibility_label}"
-        )
+            if isinstance(rejection_category, str):
+                category_label = REJECTION_CATEGORY_LABELS.get(
+                    rejection_category,
+                    rejection_category.replace("_", " ").title(),
+                )
 
-      
-        if approved_for_public is True:
-            st.success("Approved for public access")
-        elif approved_for_public is False:
-            st.warning("Not approved for public access")
-        else:
-            st.caption("Approval status unavailable")
+                st.markdown(
+                    f"**Rejection category:** {category_label}"
+                )
+
+            if isinstance(rejection_reason, str) and rejection_reason.strip():
+                st.markdown(
+                    f"**Rejection reason:** {rejection_reason}"
+                )
+
+        if processing_status == "failed":
+            if isinstance(processing_error, str) and processing_error.strip():
+                st.warning(
+                    f"Processing error: {processing_error}"
+                )
+            else:
+                st.warning(
+                    "Document processing failed. "
+                    "Administrator action may be required."
+                )
