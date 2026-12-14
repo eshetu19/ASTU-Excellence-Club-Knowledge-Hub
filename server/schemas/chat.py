@@ -3,8 +3,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ChatRequest(BaseModel):
-    
-
     model_config = ConfigDict(extra="forbid")
 
     question: str = Field(
@@ -20,18 +18,10 @@ class ChatRequest(BaseModel):
 
 
 class SourceCitation(BaseModel):
-    
-
-    document_id: int
     document_title: str
-    filename: str
-    page_number: int | None = None
-    relevance_score: float | None = None
 
 
 class ChatResponse(BaseModel):
-    
-
     answer: str
 
     sources: list[SourceCitation] = Field(

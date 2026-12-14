@@ -6,16 +6,14 @@ from llama_index.core.node_parser import SentenceSplitter
 from llama_index.core.schema import BaseNode
 
 
-
-CHUNK_SIZE = 512
-CHUNK_OVERLAP = 50
+CHUNK_SIZE = 50
+CHUNK_OVERLAP = 10
 
 
 def chunk_documents(
     documents: Sequence[Document],
 ) -> list[BaseNode]:
-    
-   
+
     if not isinstance(documents, Sequence) or isinstance(
         documents, (str, bytes)
     ):
@@ -34,7 +32,6 @@ def chunk_documents(
                 "Every item must be a LlamaIndex Document."
             )
 
-    
     valid_documents = [
         document
         for document in documents
@@ -46,7 +43,6 @@ def chunk_documents(
             "No documents contain usable text."
         )
 
-    
     splitter = SentenceSplitter(
         chunk_size=CHUNK_SIZE,
         chunk_overlap=CHUNK_OVERLAP,
@@ -54,13 +50,11 @@ def chunk_documents(
         include_prev_next_rel=True,
     )
 
-  
     nodes = splitter.get_nodes_from_documents(
         valid_documents,
         show_progress=False,
     )
 
-  
     if not nodes:
         raise ValueError(
             "Chunking did not produce any Nodes."

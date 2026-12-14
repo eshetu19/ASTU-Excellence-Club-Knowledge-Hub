@@ -16,12 +16,7 @@ from ai_engine.ingestion.indexer import (
     load_index,
 )
 
-from ai_engine.retrieval.retriever import (
-    create_retriever,
-    retrieve_nodes,
-)
-from ai_engine.retrieval.filters import filter_public_nodes
-
+from ai_engine.retrieval.retriever import retrieve_approved_nodes
 from ai_engine.generation.prompts import (
     load_knowledge_assistant_prompt,
 )
@@ -89,21 +84,12 @@ def answer_question(
     
 
     
-    retriever = create_retriever(
-        index=index,
-        similarity_top_k=similarity_top_k,
-    )
-
-   
-    retrieved_nodes = retrieve_nodes(
-        retriever=retriever,
-        query=query,
-    )
-
-    
-    public_nodes = filter_public_nodes(
-        retrieved_nodes
-    )
+    approved_nodes = retrieve_approved_nodes(
+        
+             index=index,
+             query=query,
+             approved_top_k=similarity_top_k,
+     )
 
     
     prompt = load_knowledge_assistant_prompt()
@@ -111,7 +97,7 @@ def answer_question(
    
     response = generate_response(
         query=query,
-        nodes=public_nodes,
+        nodes=approved_nodes,
         llm=llm,
         prompt=prompt,
     )

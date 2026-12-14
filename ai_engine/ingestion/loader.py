@@ -13,17 +13,14 @@ SUPPORTED_EXTENSIONS = {".pdf", ".txt"}
 ALLOWED_METADATA_FIELDS = {
     "document_id",
     "category",
-    "visibility",
-    "verification_status",
-    "approved_for_public",
+    "review_status",
 }
-
 
 def _build_metadata(
     file_path: Path,
     metadata: dict[str, Any] | None,
 ) -> dict[str, Any]:
-    
+
     supplied_metadata = metadata or {}
 
     source_metadata = {
@@ -35,11 +32,10 @@ def _build_metadata(
     return {
         "file_name": file_path.name,
         "file_type": file_path.suffix.lower().lstrip("."),
-        "visibility": "private",
-        "verification_status": "provisional",
-        "approved_for_public": False,
+        "review_status": "pending",
         **source_metadata,
     }
+
 
 
 def _load_pdf(

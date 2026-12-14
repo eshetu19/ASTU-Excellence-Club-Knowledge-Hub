@@ -8,8 +8,9 @@ from ai_engine.ingestion.indexer import load_index
 from ai_engine.retrieval.retriever import (
     create_retriever,
     retrieve_nodes,
+    retrieve_approved_nodes,
 )
-from ai_engine.retrieval.filters import filter_public_nodes
+from ai_engine.retrieval.filters import filter_approved_nodes
 from ai_engine.generation.prompts import (
     load_knowledge_assistant_prompt,
 )
@@ -113,31 +114,51 @@ def main():
     print("Sample document retrieval: PASSED")
 
     
-    public_nodes = filter_public_nodes(sample_nodes)
+    approved_nodes = filter_approved_nodes(sample_nodes)
 
-    if public_nodes:
+    if approved_nodes:
         raise RuntimeError(
-            "Public filtering failed: provisional Nodes were approved."
+            "Approved filtering failed: provisional Nodes were approved."
         )
 
-    print("Public access filtering: PASSED")
+    print("Approved access filtering: PASSED")
     print("Provisional document correctly rejected.")
+    print("\nTesting progressive approved retrieval...")
+
+    progressive_nodes = retrieve_approved_nodes(
+          index=index,
+          query=query,
+          approved_top_k=5,
+       )
+
+    if any(
+       node.metadata.get("review_status") != "approved"
+    for node in progressive_nodes
+    ):
+     raise RuntimeError(
+        "Progressive retrieval returned unapproved Nodes."
+    )
+
+    print(
+       f"Progressive retrieval: PASSED "
+       f"({len(progressive_nodes)} approved Nodes returned)"
+    )
 
     prompt = load_knowledge_assistant_prompt()
 
-    public_response = generate_response(
+    approved_response = generate_response(
         query=query,
-        nodes=public_nodes,
+        nodes=approved_nodes,
         llm=llm,
         prompt=prompt,
     )
 
-    if public_response.response != NO_EVIDENCE_RESPONSE:
+    if approved_response.response != NO_EVIDENCE_RESPONSE:
         raise RuntimeError(
-            "The system did not abstain when public evidence was missing."
+            "The system did not abstain when approved evidence was missing."
         )
 
-    print("Public answer abstention: PASSED")
+    print("Approved answer abstention: PASSED")
 
     print("\nRunning isolated generation test...")
 

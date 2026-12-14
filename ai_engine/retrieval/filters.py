@@ -1,30 +1,23 @@
-
 from collections.abc import Sequence
 
 from llama_index.core.schema import NodeWithScore
 
 
-def _is_publicly_approved(
+def _is_approved(
     node: NodeWithScore,
 ) -> bool:
-    
 
     metadata = node.metadata
 
     if not isinstance(metadata, dict):
         return False
 
-    return (
-        metadata.get("visibility") == "public"
-        and metadata.get("verification_status") == "verified"
-        and metadata.get("approved_for_public") is True
-    )
+    return metadata.get("review_status") == "approved"
 
 
-def filter_public_nodes(
+def filter_approved_nodes(
     nodes: Sequence[NodeWithScore],
 ) -> list[NodeWithScore]:
-    
 
     if not isinstance(nodes, Sequence) or isinstance(
         nodes, (str, bytes)
@@ -42,5 +35,5 @@ def filter_public_nodes(
     return [
         node
         for node in nodes
-        if _is_publicly_approved(node)
+        if _is_approved(node)
     ]

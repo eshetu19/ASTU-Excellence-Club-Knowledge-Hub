@@ -16,4 +16,4 @@ storage/*.db-*
 storage/vector_index/
 
 # Uploaded documents
-storage/uploads/
+storage/uploads/test_gemini.py

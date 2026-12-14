@@ -5,24 +5,17 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class DocumentCreate(BaseModel):
-    
+ReviewStatus = Literal["pending", "approved", "rejected"]
 
+
+class DocumentCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    title: str = Field(
-        min_length=2,
-        max_length=255,
-    )
-
+    title: str = Field(min_length=2, max_length=255)
     category_id: int = Field(gt=0)
-
-    visibility: Literal["private", "public"] = "private"
 
 
 class DocumentUpdate(BaseModel):
-    
-
     model_config = ConfigDict(extra="forbid")
 
     title: str | None = Field(
@@ -30,18 +23,10 @@ class DocumentUpdate(BaseModel):
         min_length=2,
         max_length=255,
     )
-
-    category_id: int | None = Field(
-        default=None,
-        gt=0,
-    )
-
-    visibility: Literal["private", "public"] | None = None
+    category_id: int | None = Field(default=None, gt=0)
 
 
 class DocumentResponse(BaseModel):
-    
-
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -52,9 +37,9 @@ class DocumentResponse(BaseModel):
     category_id: int
     admin_id: int
 
-    visibility: str
-    verification_status: str
-    approved_for_public: bool
+    review_status: ReviewStatus
+    rejection_category: str | None
+    rejection_reason: str | None
 
     processing_status: str
     processing_error: str | None
@@ -64,8 +49,6 @@ class DocumentResponse(BaseModel):
 
 
 class DocumentListResponse(BaseModel):
-    
-
     items: list[DocumentResponse]
     total: int = Field(ge=0)
     page: int = Field(ge=1)
