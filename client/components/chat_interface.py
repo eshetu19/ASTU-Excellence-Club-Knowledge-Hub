@@ -1,6 +1,5 @@
 
 import logging
-import uuid
 
 import requests
 import streamlit as st
@@ -11,26 +10,39 @@ from client.components.source_citation import render_source_citations
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = "http://127.0.0.1:8000/api"
-CHAT_ENDPOINT = f"{API_BASE_URL}/chat/"
-REQUEST_TIMEOUT = 60
+AGENT_ENDPOINT = f"{API_BASE_URL}/agent/chat/"
+REQUEST_TIMEOUT = 120
 
 
 def initialize_chat_state() -> None:
-   
-
     defaults = {
         "chat_messages": [],
-        "conversation_id": uuid.uuid4().hex,
+        "conversation_id": None,
     }
 
     for key, default_value in defaults.items():
         if key not in st.session_state:
             st.session_state[key] = default_value
 
+    # Reset legacy 32-character conversation IDs from the old RAG chat.
+    conversation_id = st.session_state.conversation_id
+
+    if conversation_id is not None:
+        if (
+            not isinstance(conversation_id, str)
+            or len(conversation_id) != 36
+        ):
+            st.session_state.conversation_id = None
+            st.session_state.chat_messages = []
+
+
+def start_new_conversation() -> None:
+    st.session_state.chat_messages = []
+    st.session_state.conversation_id = None
+    st.rerun()
+
 
 def send_question(question: str) -> dict:
-    
-
     payload = {
         "question": question,
         "conversation_id": st.session_state.conversation_id,
@@ -38,13 +50,12 @@ def send_question(question: str) -> dict:
 
     try:
         response = requests.post(
-            CHAT_ENDPOINT,
+            AGENT_ENDPOINT,
             json=payload,
             timeout=REQUEST_TIMEOUT,
         )
 
         response.raise_for_status()
-
         result = response.json()
 
         required_fields = {
@@ -58,7 +69,9 @@ def send_question(question: str) -> dict:
             raise ValueError("Invalid API response format.")
 
         if not required_fields.issubset(result):
-            raise ValueError("The API response is missing required fields.")
+            raise ValueError(
+                "The API response is missing required fields."
+            )
 
         if not isinstance(result["answer"], str):
             raise ValueError("Invalid answer returned by the API.")
@@ -69,16 +82,22 @@ def send_question(question: str) -> dict:
         if not isinstance(result["has_evidence"], bool):
             raise ValueError("Invalid evidence status returned by the API.")
 
+        if (
+            not isinstance(result["conversation_id"], str)
+            or len(result["conversation_id"]) != 36
+        ):
+            raise ValueError("Invalid conversation ID returned by the API.")
+
         return result
 
     except requests.exceptions.Timeout as error:
-        logger.warning("Chat API request timed out.")
+        logger.warning("Agent API request timed out.")
         raise RuntimeError(
             "The assistant took too long to respond. Please try again."
         ) from error
 
     except requests.exceptions.ConnectionError as error:
-        logger.warning("Unable to connect to the chat API.")
+        logger.warning("Unable to connect to the agent API.")
         raise RuntimeError(
             "Unable to connect to the assistant. Please try again later."
         ) from error
@@ -91,9 +110,15 @@ def send_question(question: str) -> dict:
         )
 
         logger.warning(
-            "Chat API returned HTTP status %s.",
+            "Agent API returned HTTP status %s.",
             status_code,
         )
+
+        if status_code == 404:
+            raise RuntimeError(
+                "This conversation could not be found. "
+                "Please start a new conversation."
+            ) from error
 
         if status_code in (429, 502, 503, 504):
             raise RuntimeError(
@@ -105,16 +130,14 @@ def send_question(question: str) -> dict:
             "The assistant could not process your question. Please try again."
         ) from error
 
-    except (ValueError, requests.exceptions.JSONDecodeError) as error:
-        logger.exception("Invalid response received from chat API.")
+    except ValueError as error:
+        logger.exception("Invalid response received from agent API.")
         raise RuntimeError(
             "The assistant returned an invalid response."
         ) from error
 
 
 def render_message(message: dict) -> None:
-    
-
     role = message["role"]
     content = message["content"]
 
@@ -132,21 +155,23 @@ def render_message(message: dict) -> None:
 
 
 def render_chat_history() -> None:
-    
-
     for message in st.session_state.chat_messages:
         render_message(message)
 
 
 def render_chat_interface() -> None:
-    
-
     initialize_chat_state()
 
-    
+    # Allow students to start a fresh conversation.
+    if st.session_state.chat_messages:
+        if st.button(
+            "＋ New conversation",
+            key="new_agent_conversation",
+        ):
+            start_new_conversation()
+
     render_chat_history()
 
-    
     question = st.chat_input(
         "Ask anything about ASTU Excellence Club..."
     )
@@ -159,7 +184,6 @@ def render_chat_interface() -> None:
     if not question:
         return
 
-    
     user_message = {
         "role": "user",
         "content": question,
@@ -168,13 +192,16 @@ def render_chat_interface() -> None:
     st.session_state.chat_messages.append(user_message)
     render_message(user_message)
 
-    
     with st.chat_message("assistant"):
-
-        with st.spinner("Searching the knowledge hub..."):
+        with st.spinner("Thinking..."):
 
             try:
                 result = send_question(question)
+
+                # Save the backend-generated conversation ID.
+                st.session_state.conversation_id = (
+                    result["conversation_id"]
+                )
 
                 assistant_message = {
                     "role": "assistant",
@@ -182,12 +209,6 @@ def render_chat_interface() -> None:
                     "sources": result["sources"],
                     "has_evidence": result["has_evidence"],
                 }
-
-                
-                if result["conversation_id"]:
-                    st.session_state.conversation_id = (
-                        result["conversation_id"]
-                    )
 
             except RuntimeError as error:
                 st.error(str(error))
@@ -203,7 +224,7 @@ def render_chat_interface() -> None:
                 }
 
             except Exception:
-                logger.exception("Unexpected chat interface error.")
+                logger.exception("Unexpected agent interface error.")
 
                 st.error(
                     "An unexpected error occurred. Please try again."
@@ -219,10 +240,8 @@ def render_chat_interface() -> None:
                     "has_evidence": False,
                 }
 
-       
         st.session_state.chat_messages.append(assistant_message)
 
-       
         st.markdown(assistant_message["content"])
 
         if assistant_message["sources"]:

@@ -22,8 +22,11 @@ from server.database.connection import Base, engine
 from server.models.admin import Admin
 from server.models.category import Category
 from server.models.document import Document
-
-
+from server.models.agent_conversation import (
+    AgentConversation,
+    AgentMessage,
+)
+from server.api.routes.agent import router as agent_router
 logger = logging.getLogger(__name__)
 
 
@@ -116,7 +119,7 @@ app.include_router(
     chat.router,
     prefix=settings.API_PREFIX,
 )
-
+app.include_router(agent_router)
 
 
 @app.get("/", tags=["Root"])
