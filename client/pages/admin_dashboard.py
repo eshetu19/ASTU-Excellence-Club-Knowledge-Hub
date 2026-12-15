@@ -9,11 +9,14 @@ import streamlit as st
 
 from client.components.document_card import render_document_card
 from client.components.upload_form import render_upload_form
-
+from server.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-API_BASE_URL = "http://127.0.0.1:8000/api"
+API_BASE_URL = (
+    settings.BACKEND_API_URL.rstrip("/")
+    + settings.API_PREFIX
+)
 
 LOGIN_ENDPOINT = f"{API_BASE_URL}/auth/login"
 PROFILE_ENDPOINT = f"{API_BASE_URL}/auth/me"
