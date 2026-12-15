@@ -41,7 +41,7 @@ MAX_SIMILARITY_TOP_K = 50
 
 
 class ChatService:
-    """Business logic for public knowledge-base questions."""
+    
 
     def __init__(
         self,
@@ -53,10 +53,10 @@ class ChatService:
         self.embed_model = embed_model
         self.llm = llm
 
-    # INDEX MANAGEMENT
+    
 
     def _get_index(self) -> VectorStoreIndex:
-        """Load the persisted knowledge-base index."""
+        
 
         try:
             return load_index(
@@ -76,20 +76,14 @@ class ChatService:
                 "Unable to access the knowledge base."
             ) from error
 
-    # CURRENT DATABASE APPROVAL FILTERING
+    
 
     def _filter_approved_nodes(
         self,
         nodes: list,
         document_status_cache: dict[int, bool] | None = None,
     ) -> list:
-        """
-        Keep only Nodes belonging to documents that are currently
-        approved and successfully processed in the database.
-
-        Database state is authoritative. Vector metadata alone
-        must never grant access to a document.
-        """
+        
 
         if document_status_cache is None:
             document_status_cache = {}
@@ -122,19 +116,14 @@ class ChatService:
 
         return approved_nodes
 
-    # PROGRESSIVE APPROVED RETRIEVAL
+    
 
     def _retrieve_approved_nodes(
         self,
         index: VectorStoreIndex,
         query: str,
     ) -> list:
-        """
-        Expand retrieval until enough currently approved evidence
-        is found or the search limit is reached.
-
-        Candidate limits: 10 -> 20 -> 40 -> 50.
-        """
+        
 
         candidate_limit = SIMILARITY_TOP_K
         document_status_cache = {}
@@ -169,16 +158,13 @@ class ChatService:
                 MAX_SIMILARITY_TOP_K,
             )
 
-    # SOURCE CITATIONS
+    
 
     def _extract_sources(
         self,
         nodes: list,
     ) -> list[SourceCitation]:
-        """
-        Return unique titles of documents that are still approved
-        and successfully processed in the database.
-        """
+        
 
         sources = []
         seen_document_ids = set()
@@ -217,13 +203,13 @@ class ChatService:
 
         return sources
 
-    # QUESTION ANSWERING
+    
 
     def ask_question(
         self,
         request: ChatRequest,
     ) -> ChatResponse:
-        """Retrieve approved evidence and generate a grounded answer."""
+       
 
         question = request.question.strip()
 

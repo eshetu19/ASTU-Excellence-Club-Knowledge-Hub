@@ -22,8 +22,9 @@ class Settings(BaseSettings):
     APP_NAME: str = "ASTU Excellence Club Knowledge Hub"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
-
+    DEMO_MODE: bool = False
     API_PREFIX: str = "/api"
+    BACKEND_API_URL: str = "http://127.0.0.1:8000"
 
     DATABASE_URL: str = "sqlite:///./storage/knowledge_hub.db"
 

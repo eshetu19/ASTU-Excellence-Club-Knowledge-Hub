@@ -7,7 +7,7 @@ from client.components.chat_interface import (
 
 
 def render_intro() -> None:
-    """Introduce the knowledge assistant."""
+    
 
     st.title("Ask the Knowledge Assistant")
 

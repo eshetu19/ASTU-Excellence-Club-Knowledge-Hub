@@ -11,12 +11,7 @@ from server.services.chat_service import ChatService
 
 
 class AgentRetrievalAdapter:
-    """
-    Provides approved knowledge-base evidence to the AI agent.
-
-    Reuses the existing ChatService retrieval implementation.
-    Does not modify the index, ingestion pipeline, or existing RAG.
-    """
+    
 
     MAX_RESULTS = 10
     MAX_QUERY_LENGTH = 2000
@@ -40,13 +35,7 @@ class AgentRetrievalAdapter:
         query: str,
         top_k: int = 6,
     ) -> dict:
-        """
-        Retrieve relevant evidence from currently approved documents.
-
-        Returns evidence chunks and their source metadata.
-        """
-
-        # Validate query.
+        
         if not isinstance(query, str):
             raise TypeError("Query must be a string.")
 
@@ -60,7 +49,7 @@ class AgentRetrievalAdapter:
                 "Query exceeds the maximum allowed length."
             )
 
-        # Validate result limit.
+        
         if isinstance(top_k, bool) or not isinstance(top_k, int):
             raise TypeError("top_k must be an integer.")
 
@@ -69,7 +58,7 @@ class AgentRetrievalAdapter:
                 f"top_k must be between 1 and {self.MAX_RESULTS}."
             )
 
-        # Reuse the existing RAG index and secure retrieval.
+      
         index = self.chat_service._get_index()
 
         retrieved_nodes = (
@@ -89,7 +78,7 @@ class AgentRetrievalAdapter:
                 "sources": [],
             }
 
-        # Collect document IDs from retrieved nodes.
+       
         document_ids = set()
 
         for node_with_score in retrieved_nodes:
@@ -112,8 +101,8 @@ class AgentRetrievalAdapter:
                 "sources": [],
             }
 
-        # Recheck current database state.
-        # This is deliberately separate from vector metadata.
+        
+        
         rows = self.db.execute(
             select(
                 Document.id,
@@ -149,7 +138,7 @@ class AgentRetrievalAdapter:
                     "category": category_name,
                 }
 
-        # Only return chunks belonging to currently approved documents.
+        
         evidence = []
         sources = {}
         

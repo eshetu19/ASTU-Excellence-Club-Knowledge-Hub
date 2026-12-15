@@ -84,8 +84,7 @@ DocumentServiceDependency = Depends(get_document_service)
 def get_database_document_service(
     db: Session = Depends(get_db),
 ) -> DocumentService:
-    """Create a document service without requiring AI models."""
-
+    
     return DocumentService(db=db)
 
 

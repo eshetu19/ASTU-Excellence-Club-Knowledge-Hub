@@ -1,10 +1,17 @@
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from google.genai.errors import APIError
 from sqlalchemy.orm import Session
 
+from server.core.exceptions import AppException
 from server.database.connection import get_db
 from server.schemas.agent import AgentChatRequest, AgentChatResponse
 from server.services.agent_service import AgentService
+
+
+logger = logging.getLogger(__name__)
 
 
 router = APIRouter(
@@ -61,7 +68,58 @@ async def chat_with_agent(
             detail=str(exc),
         )
 
+    except AppException as exc:
+        if exc.status_code >= 500:
+            logger.error(
+                "Agent application error (%s): %s",
+                exc.error_code,
+                exc.message,
+            )
+        else:
+            logger.warning(
+                "Agent request rejected (%s): %s",
+                exc.error_code,
+                exc.message,
+            )
+
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail=exc.message,
+        )
+
+    except APIError as exc:
+        if exc.code in (429, 503):
+            logger.warning(
+                "Agent AI provider temporarily unavailable (HTTP %s).",
+                exc.code,
+            )
+
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=(
+                    "The AI assistant is temporarily unavailable. "
+                    "Please try again later."
+                ),
+            )
+
+        logger.exception(
+            "Agent AI provider request failed (HTTP %s).",
+            exc.code,
+        )
+
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=(
+                "The AI provider could not complete your request. "
+                "Please try again later."
+            ),
+        )
+
     except Exception:
+        logger.exception(
+            "Unexpected error while processing agent chat request."
+        )
+
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="The AI assistant could not process your request.",

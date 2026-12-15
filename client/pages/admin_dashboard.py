@@ -35,9 +35,6 @@ REJECTION_CATEGORIES = {
 }
 
 
-# ---------------------------------------------------------
-# GENERAL API HELPERS
-# ---------------------------------------------------------
 
 def get_auth_headers(token: str) -> dict:
     return {
@@ -167,9 +164,6 @@ def get_json_response(response: requests.Response) -> dict:
     return data
 
 
-# ---------------------------------------------------------
-# AUTHENTICATION
-# ---------------------------------------------------------
 
 def login_admin(email: str, password: str) -> bool:
     try:
@@ -308,9 +302,6 @@ def render_admin_header(admin: dict) -> None:
             logout_admin()
 
 
-# ---------------------------------------------------------
-# CATEGORY MANAGEMENT
-# ---------------------------------------------------------
 
 def get_categories() -> list[dict]:
     try:
@@ -361,9 +352,6 @@ def get_categories() -> list[dict]:
         ) from error
 
 
-# ---------------------------------------------------------
-# UPLOAD SECTION
-# ---------------------------------------------------------
 
 def render_upload_section() -> None:
     st.subheader("Upload Knowledge Documents")
@@ -377,9 +365,6 @@ def render_upload_section() -> None:
     render_upload_form()
 
 
-# ---------------------------------------------------------
-# DOCUMENT LISTING AND PAGINATION
-# ---------------------------------------------------------
 
 def get_document_page(token: str, page: int) -> dict:
     response = api_request(
@@ -524,9 +509,6 @@ def render_document_section(token: str) -> None:
         st.error("The server returned an invalid document list.")
 
 
-# ---------------------------------------------------------
-# DOCUMENT ACTIONS
-# ---------------------------------------------------------
 
 def perform_document_action(
     document_id: int,
@@ -672,9 +654,6 @@ def replace_document_file(
     return result
 
 
-# ---------------------------------------------------------
-# DOCUMENT PREVIEW AND DOWNLOAD
-# ---------------------------------------------------------
 
 def get_document_file(
     document_id: int,
@@ -788,9 +767,6 @@ def render_document_preview(
         st.error("Unable to retrieve the document file.")
 
 
-# ---------------------------------------------------------
-# METADATA EDITING
-# ---------------------------------------------------------
 
 def render_metadata_editor(
     document: dict,
@@ -879,9 +855,6 @@ def render_metadata_editor(
             st.error(str(error))
 
 
-# ---------------------------------------------------------
-# DOCUMENT REVIEW
-# ---------------------------------------------------------
 
 def render_document_review(
     document: dict,
@@ -1040,9 +1013,6 @@ def render_document_review(
             )
 
 
-# ---------------------------------------------------------
-# DOCUMENT RE-UPLOAD
-# ---------------------------------------------------------
 
 def render_document_reupload(
     document: dict,
@@ -1109,9 +1079,6 @@ def render_document_reupload(
             st.error(str(error))
 
 
-# ---------------------------------------------------------
-# DOCUMENT DELETION
-# ---------------------------------------------------------
 
 def render_document_deletion(
     document: dict,
@@ -1155,9 +1122,6 @@ def render_document_deletion(
                 st.error(str(error))
 
 
-# ---------------------------------------------------------
-# PROCESSING RETRY
-# ---------------------------------------------------------
 
 def render_processing_action(
     document: dict,
@@ -1195,9 +1159,6 @@ def render_processing_action(
             st.error(str(error))
 
 
-# ---------------------------------------------------------
-# COMPLETE DOCUMENT MANAGEMENT ITEM
-# ---------------------------------------------------------
 
 def render_document_management_item(
     document: dict,
@@ -1206,41 +1167,41 @@ def render_document_management_item(
 
     document_id = document["id"]
 
-    # Existing document summary component.
+    
     render_document_card(document)
 
-    # File preview and download.
+   
     with st.expander("Preview and download"):
         render_document_preview(
             document=document,
             token=token,
         )
 
-    # Metadata editing.
+    
     render_metadata_editor(
         document=document,
         token=token,
     )
 
-    # Review, approval, rejection, and revocation.
+    
     render_document_review(
         document=document,
         token=token,
     )
 
-    # Replace the uploaded file.
+    
     render_document_reupload(
         document=document,
         token=token,
     )
 
-    # Retry failed processing.
+    
     render_processing_action(
         document=document,
         token=token,
     )
 
-    # Permanent deletion.
+   
     render_document_deletion(
         document=document,
         token=token,
@@ -1249,9 +1210,6 @@ def render_document_management_item(
     st.divider()
 
 
-# ---------------------------------------------------------
-# AUTHENTICATED DASHBOARD
-# ---------------------------------------------------------
 
 def render_authenticated_dashboard(
     admin: dict,
@@ -1276,9 +1234,6 @@ def render_authenticated_dashboard(
         render_document_section(token)
 
 
-# ---------------------------------------------------------
-# DASHBOARD ENTRY POINT
-# ---------------------------------------------------------
 
 def render() -> None:
     token = st.session_state.get("admin_token")

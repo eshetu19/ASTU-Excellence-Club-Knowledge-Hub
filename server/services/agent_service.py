@@ -128,7 +128,7 @@ class AgentService:
         if len(question) > 2000:
             raise ValueError("Question exceeds the maximum allowed length.")
 
-        # Create a new conversation or validate an existing one.
+        
         if conversation_id is None:
             conversation_id = (
                 self.conversation_service.create_conversation()
@@ -136,12 +136,12 @@ class AgentService:
         else:
             self.conversation_service.get_conversation(conversation_id)
 
-        # Retrieve previous messages from the database.
+        
         stored_history = self.conversation_service.get_history(
             conversation_id=conversation_id,
         )
 
-        # Convert stored messages into LlamaIndex ChatMessage objects.
+        
         chat_history = [
             ChatMessage(
                 role=message["role"],
@@ -152,7 +152,7 @@ class AgentService:
 
         self.sources.clear()
 
-        # Run the agent with previous conversation context.
+       
         handler = self.agent.run(
             user_msg=question,
             chat_history=chat_history,
@@ -166,7 +166,7 @@ class AgentService:
         if not answer:
             raise RuntimeError("The agent returned an empty response.")
 
-        # Persist the completed conversation turn.
+        
         self.conversation_service.add_turn(
             conversation_id=conversation_id,
             user_message=question,

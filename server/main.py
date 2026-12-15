@@ -16,7 +16,7 @@ from server.api.routes import (
 )
 from server.core.config import settings
 from server.core.exceptions import AppException
-from server.database.connection import Base, engine
+from server.database.connection import Base, engine, SessionLocal
 
 
 from server.models.admin import Admin
@@ -51,7 +51,16 @@ async def lifespan(app: FastAPI):
 
     
     Base.metadata.create_all(bind=engine)
+    if settings.DEMO_MODE:
+        from server.services.demo_seed_service import (
+            initialize_demo_knowledge_base,
+        )
 
+        with SessionLocal() as db:
+            initialize_demo_knowledge_base(
+               db=db,
+               embed_model=embed_model,
+        )
     logger.info("Application startup completed.")
 
     yield

@@ -5,13 +5,16 @@ import requests
 import streamlit as st
 
 from client.components.source_citation import render_source_citations
+from server.core.config import settings
 
 
 logger = logging.getLogger(__name__)
 
-API_BASE_URL = "http://127.0.0.1:8000/api"
+API_BASE_URL = settings.BACKEND_API_URL.rstrip("/") + settings.API_PREFIX
 AGENT_ENDPOINT = f"{API_BASE_URL}/agent/chat/"
 REQUEST_TIMEOUT = 120
+
+
 
 
 def initialize_chat_state() -> None:
@@ -24,7 +27,7 @@ def initialize_chat_state() -> None:
         if key not in st.session_state:
             st.session_state[key] = default_value
 
-    # Reset legacy 32-character conversation IDs from the old RAG chat.
+    
     conversation_id = st.session_state.conversation_id
 
     if conversation_id is not None:
@@ -162,7 +165,7 @@ def render_chat_history() -> None:
 def render_chat_interface() -> None:
     initialize_chat_state()
 
-    # Allow students to start a fresh conversation.
+    
     if st.session_state.chat_messages:
         if st.button(
             "＋ New conversation",
@@ -198,7 +201,7 @@ def render_chat_interface() -> None:
             try:
                 result = send_question(question)
 
-                # Save the backend-generated conversation ID.
+                
                 st.session_state.conversation_id = (
                     result["conversation_id"]
                 )

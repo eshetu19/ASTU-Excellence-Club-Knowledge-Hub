@@ -53,10 +53,7 @@ class DocumentService:
         self.embed_model = embed_model
         self.repository = DocumentRepository(db)
 
-    # ---------------------------------------------------------
-    # CATEGORY AND FILE VALIDATION
-    # ---------------------------------------------------------
-
+    
     def _get_category(self, category_id: int) -> Category:
 
         category = self.db.get(Category, category_id)
@@ -136,10 +133,7 @@ class DocumentService:
 
         return original_filename, extension, contents
 
-    # ---------------------------------------------------------
-    # VECTOR INDEX MANAGEMENT
-    # ---------------------------------------------------------
-
+   
     def _remove_from_vector_index(
         self,
         document_id: int,
@@ -201,10 +195,7 @@ class DocumentService:
             persist_dir=settings.VECTOR_STORE_DIR,
         )
 
-    # ---------------------------------------------------------
-    # DOCUMENT UPLOAD
-    # ---------------------------------------------------------
-
+    
     def upload_document(
         self,
         file: UploadFile,
@@ -349,10 +340,7 @@ class DocumentService:
             document = self.get_document(document_id)
 
         return document
-    # ---------------------------------------------------------
-    # DOCUMENT PROCESSING
-    # ---------------------------------------------------------
-
+    
     def process_document(
         self,
         document_id: int,
@@ -413,10 +401,7 @@ class DocumentService:
 
             raise DocumentProcessingError() from error
 
-    # ---------------------------------------------------------
-    # DOCUMENT RETRIEVAL
-    # ---------------------------------------------------------
-
+    
     def get_document(
         self,
         document_id: int,
@@ -497,10 +482,7 @@ class DocumentService:
             total_pages=total_pages,
         )
 
-    # ---------------------------------------------------------
-    # DOCUMENT UPDATE
-    # ---------------------------------------------------------
-
+    
     def update_document(
         self,
         document_id: int,
@@ -537,8 +519,7 @@ class DocumentService:
             self._get_category(changes["category_id"])
 
         if category_changed:
-            # Remove old category metadata before changing the
-            # database record.
+            
             self._remove_from_vector_index(document_id)
 
             changes["review_status"] = "pending"
@@ -564,10 +545,7 @@ class DocumentService:
 
         return document
 
-    # ---------------------------------------------------------
-    # DOCUMENT APPROVAL
-    # ---------------------------------------------------------
-
+    
     def approve_document(
         self,
         document_id: int,
@@ -656,10 +634,10 @@ class DocumentService:
             raise DocumentProcessingError() from error
      
      
-    # APPROVAL REVOCATION
+    
 
     def revoke_approval(self, document_id: int) -> Document:
-        """Return an approved document to pending review."""
+        
 
         document = self.get_document(document_id)
 
@@ -668,8 +646,7 @@ class DocumentService:
                 "Only approved documents can have their approval revoked."
             )
 
-        # Revoke database access first.
-        # ChatService checks this status before generating answers.
+        
         document.review_status = "pending"
         document.rejection_category = None
         document.rejection_reason = None
@@ -677,8 +654,7 @@ class DocumentService:
         self.db.commit()
         self.db.refresh(document)
 
-        # Remove stale approved vectors as cleanup.
-        # Failure here must not restore student access.
+        
         try:
             self._remove_from_vector_index(document_id)
         except Exception:
@@ -691,10 +667,7 @@ class DocumentService:
         return document
 
 
-    # ---------------------------------------------------------
-    # DOCUMENT REJECTION
-    # ---------------------------------------------------------
-
+    
     def reject_document(
         self,
         document_id: int,
@@ -738,8 +711,7 @@ class DocumentService:
         self.db.commit()
         self.db.refresh(document)
 
-        # The database is updated first so the document is rejected
-        # even if vector cleanup encounters an error.
+        
         try:
             self._remove_from_vector_index(document_id)
 
@@ -752,10 +724,7 @@ class DocumentService:
 
         return document
 
-    # ---------------------------------------------------------
-    # DOCUMENT DELETION
-    # ---------------------------------------------------------
-
+    
     def delete_document(
         self,
         document_id: int,
