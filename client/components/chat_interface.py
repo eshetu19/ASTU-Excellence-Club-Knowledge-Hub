@@ -1,16 +1,19 @@
-
+import os
 import logging
 
 import requests
 import streamlit as st
 
 from client.components.source_citation import render_source_citations
-from server.core.config import settings
+
 
 
 logger = logging.getLogger(__name__)
 
-API_BASE_URL = settings.BACKEND_API_URL.rstrip("/") + settings.API_PREFIX
+API_BASE_URL = (
+    os.getenv("BACKEND_API_URL", "http://127.0.0.1:8000").rstrip("/")
+    + "/api"
+)
 AGENT_ENDPOINT = f"{API_BASE_URL}/agent/chat/"
 REQUEST_TIMEOUT = 120
 

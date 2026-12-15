@@ -1,4 +1,4 @@
-
+import os
 import base64
 import logging
 import math
@@ -14,8 +14,8 @@ from server.core.config import settings
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = (
-    settings.BACKEND_API_URL.rstrip("/")
-    + settings.API_PREFIX
+    os.getenv("BACKEND_API_URL", "http://127.0.0.1:8000").rstrip("/")
+    + "/api"
 )
 
 LOGIN_ENDPOINT = f"{API_BASE_URL}/auth/login"

@@ -1,4 +1,4 @@
-
+import os
 import logging
 from pathlib import Path
 
@@ -7,8 +7,8 @@ import streamlit as st
 from server.core.config import settings
 
 API_BASE_URL = (
-    settings.BACKEND_API_URL.rstrip("/")
-    + settings.API_PREFIX
+    os.getenv("BACKEND_API_URL", "http://127.0.0.1:8000").rstrip("/")
+    + "/api"
 )
 CATEGORIES_ENDPOINT = f"{API_BASE_URL}/categories/"
 DOCUMENTS_ENDPOINT = f"{API_BASE_URL}/documents/"
