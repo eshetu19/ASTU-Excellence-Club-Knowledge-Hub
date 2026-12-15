@@ -1,4 +1,7 @@
+from sqlalchemy import select
 
+from server.schemas.auth import AdminCreate
+from server.services.auth_service import AuthService
 from contextlib import asynccontextmanager
 import logging
 
@@ -51,6 +54,32 @@ async def lifespan(app: FastAPI):
 
     
     Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+         existing_admin = db.scalar(select(Admin).limit(1))
+
+    if existing_admin is None:
+        bootstrap_email = settings.ADMIN_BOOTSTRAP_EMAIL
+        bootstrap_password = settings.ADMIN_BOOTSTRAP_PASSWORD
+
+        if bool(bootstrap_email) != bool(bootstrap_password):
+            raise RuntimeError(
+                "Set both ADMIN_BOOTSTRAP_EMAIL and "
+                "ADMIN_BOOTSTRAP_PASSWORD to create the first admin."
+            )
+
+        if bootstrap_email and bootstrap_password:
+            AuthService(db).create_admin(
+                AdminCreate(
+                    email=bootstrap_email,
+                    password=bootstrap_password.get_secret_value(),
+                )
+            )
+            logger.info("Initial administrator account created.")
+        else:
+            logger.warning(
+                "No administrator exists. Configure bootstrap credentials "
+                "to create the initial administrator."
+            )
     if settings.DEMO_MODE:
         from server.services.demo_seed_service import (
             initialize_demo_knowledge_base,
