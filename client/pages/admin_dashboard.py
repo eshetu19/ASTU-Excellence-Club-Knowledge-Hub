@@ -9,7 +9,7 @@ import streamlit as st
 
 from client.components.document_card import render_document_card
 from client.components.upload_form import render_upload_form
-from server.core.config import settings
+
 
 logger = logging.getLogger(__name__)
 

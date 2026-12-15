@@ -4,7 +4,7 @@ from pathlib import Path
 
 import requests
 import streamlit as st
-from server.core.config import settings
+
 
 API_BASE_URL = (
     os.getenv("BACKEND_API_URL", "http://127.0.0.1:8000").rstrip("/")
