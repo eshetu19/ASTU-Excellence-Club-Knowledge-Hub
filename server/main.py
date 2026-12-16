@@ -1,3 +1,6 @@
+from sqlalchemy import select
+from seed_categories import INITIAL_CATEGORIES
+
 from contextlib import asynccontextmanager
 import logging
 
@@ -53,7 +56,23 @@ async def lifespan(app: FastAPI):
 
     
     Base.metadata.create_all(bind=engine)
-    
+    with SessionLocal() as db:
+        for category_data in INITIAL_CATEGORIES:
+            existing = db.scalar(
+                select(Category).where(
+                    Category.slug == category_data["slug"]
+                )
+            )
+
+            if existing is None:
+                db.add(
+                    Category(
+                        **category_data,
+                        is_active=True,
+                    )
+                )
+
+        db.commit()
     if settings.DEMO_MODE:
         from server.services.demo_seed_service import (
             initialize_demo_knowledge_base,
