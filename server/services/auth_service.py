@@ -1,7 +1,10 @@
+import secrets
 
+
+from server.schemas.auth import AdminRegistration
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-
+from server.core.config import settings
 from server.core.security import (
     create_access_token,
     get_password_hash,
@@ -53,6 +56,32 @@ class AuthService:
         except Exception:
             self.db.rollback()
             raise
+        
+        
+    def register_admin(self, registration_data: AdminRegistration) -> Admin:
+        configured_code = settings.ADMIN_INVITATION_CODE
+
+        if configured_code is None:
+           raise RuntimeError("Admin registration is not configured.")
+
+        expected_code = configured_code.get_secret_value()
+        supplied_code = registration_data.invitation_code
+
+        if not expected_code.strip():
+           raise RuntimeError("Admin registration is not configured.")
+
+        if not secrets.compare_digest(
+           supplied_code.encode("utf-8"),
+           expected_code.encode("utf-8"),
+        ):
+           raise ValueError("Invalid invitation code.")
+
+        admin_data = AdminCreate(
+          email=registration_data.email,
+          password=registration_data.password,
+        )
+
+        return self.create_admin(admin_data)
 
     def login(
         self,
