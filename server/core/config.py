@@ -23,8 +23,8 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
     DEMO_MODE: bool = False
-    ADMIN_BOOTSTRAP_EMAIL: str | None = None
-    ADMIN_BOOTSTRAP_PASSWORD: SecretStr | None = None
+    
+    ADMIN_INVITATION_CODE: SecretStr | None = None
     API_PREFIX: str = "/api"
     BACKEND_API_URL: str = "http://127.0.0.1:8000"
 

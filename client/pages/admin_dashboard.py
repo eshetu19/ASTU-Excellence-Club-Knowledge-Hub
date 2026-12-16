@@ -20,6 +20,7 @@ API_BASE_URL = (
 
 LOGIN_ENDPOINT = f"{API_BASE_URL}/auth/login"
 PROFILE_ENDPOINT = f"{API_BASE_URL}/auth/me"
+REGISTER_ENDPOINT = f"{API_BASE_URL}/auth/register"
 DOCUMENTS_ENDPOINT = f"{API_BASE_URL}/documents/"
 CATEGORIES_ENDPOINT = f"{API_BASE_URL}/categories/"
 
@@ -209,7 +210,27 @@ def login_admin(email: str, password: str) -> bool:
         st.error("The server returned an invalid login response.")
         return False
 
+def register_admin(email, password, invitation_code):
+    payload = {
+        "email": email,
+        "password": password,
+        "invitation_code": invitation_code,
+    }
 
+    try:
+        response = requests.post(
+            REGISTER_ENDPOINT,
+            json=payload,
+            timeout=10,
+        )
+
+        if response.status_code == 201:
+            return True, "Admin account created successfully. You can now sign in."
+
+        return False, get_error_message(response)
+
+    except requests.RequestException:
+        return False, "Unable to connect to the server. Please try again."
 def get_admin_profile(token: str) -> dict | None:
     try:
         response = requests.get(
@@ -251,34 +272,75 @@ def render_login() -> None:
 
     with st.form("admin_login_form"):
 
-        email = st.text_input(
+        login_email = st.text_input(
             "Email address",
             placeholder="admin@example.com",
         )
 
-        password = st.text_input(
+        login_password = st.text_input(
             "Password",
             type="password",
             placeholder="Enter your password",
         )
 
-        submitted = st.form_submit_button(
+        login_submitted = st.form_submit_button(
             "Sign in",
             type="primary",
             use_container_width=True,
         )
 
-    if not submitted:
+    with st.expander("Create an admin account"):
+        with st.form("admin_registration_form"):
+            st.subheader("Admin Registration")
+
+            registration_email = st.text_input(
+                "Email",
+                key="registration_email",
+            )
+            registration_password = st.text_input(
+                "Password",
+                type="password",
+                key="registration_password",
+            )
+            invitation_code = st.text_input(
+                "Invitation Code",
+                type="password",
+                key="registration_invitation_code",
+            )
+
+            registration_submitted = st.form_submit_button(
+                "Create Account",
+                use_container_width=True,
+            )
+
+            if registration_submitted:
+                if (
+                    not registration_email.strip()
+                    or not registration_password
+                    or not invitation_code
+                ):
+                    st.error("Please fill in all fields.")
+                else:
+                    success, message = register_admin(
+                        registration_email.strip(),
+                        registration_password,
+                        invitation_code,
+                    )
+
+                    if success:
+                        st.success(message)
+                    else:
+                        st.error(message)
+
+    if not login_submitted:
         return
 
-    if not email.strip() or not password:
+    if not login_email.strip() or not login_password:
         st.warning("Please enter both your email and password.")
         return
 
-    if login_admin(email.strip(), password):
+    if login_admin(login_email.strip(), login_password):
         st.rerun()
-
-
 def logout_admin() -> None:
     st.session_state.admin_token = None
     st.session_state.current_admin = None
