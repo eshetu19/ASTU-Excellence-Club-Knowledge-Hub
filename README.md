@@ -281,42 +281,44 @@ ASTU-Excellence-Club-Knowledge-Hub/
 
 ### Clone the Repository
 
-
+```bash
 git clone https://github.com/eshetu19/ASTU-Excellence-Club-Knowledge-Hub.git
-
+```
+```powershell
 cd ASTU-Excellence-Club-Knowledge-Hub
-
+```
 
 ### Create a Virtual Environment
 
-
+```powershell
 python -m venv venv
-
+```
 
 Activate it on Windows:
 
-
+```powershell
 venv\\Scripts\\activate
-
+```
 
 Activate it on Linux or macOS:
 
-
+```bash
 source venv/bin/activate
-
+```
 
 ### Install Dependencies
 
-
+```powershell
 pip install -r requirements.txt
-
+```
 
 ### Configure Environment Variables
 
 Create a \`.env\` file in the project root.
-
+```text
 env
 SECRET_KEY=your-random-secret-key-at-least-32-characters-long
+
 GOOGLE_API_KEY=your-google-genai-api-key
 
 AI_PROVIDER=google_genai
@@ -328,7 +330,7 @@ ADMIN_INVITATION_CODE=your-admin-invitation-code
 
 BACKEND_API_URL=http://127.0.0.1:8000
 DEMO_MODE=false
-
+```
 
 The database URL and other application settings can be configured through environment variables. The example above uses SQLite for local development.
 
