@@ -238,7 +238,7 @@ The AI Agent has read-only knowledge-base search functionality and does not have
 
 ## 9. Project Structure
 
-\`\`\`text
+`
 ASTU-Excellence-Club-Knowledge-Hub/
 │
 ├── ai_engine/
@@ -269,7 +269,7 @@ ASTU-Excellence-Club-Knowledge-Hub/
 ├── run.py
 ├── requirements.txt
 └── README.md
-\`\`\`
+`
 
 ## 10. Local Setup
 
@@ -281,41 +281,41 @@ ASTU-Excellence-Club-Knowledge-Hub/
 
 ### Clone the Repository
 
-\`\`\`bash
+
 git clone https://github.com/eshetu19/ASTU-Excellence-Club-Knowledge-Hub.git
 
 cd ASTU-Excellence-Club-Knowledge-Hub
-\`\`\`
+
 
 ### Create a Virtual Environment
 
-\`\`\`bash
+
 python -m venv venv
-\`\`\`
+
 
 Activate it on Windows:
 
-\`\`\`powershell
+
 venv\\Scripts\\activate
-\`\`\`
+
 
 Activate it on Linux or macOS:
 
-\`\`\`bash
+
 source venv/bin/activate
-\`\`\`
+
 
 ### Install Dependencies
 
-\`\`\`bash
+
 pip install -r requirements.txt
-\`\`\`
+
 
 ### Configure Environment Variables
 
 Create a \`.env\` file in the project root.
 
-\`\`\`env
+env
 SECRET_KEY=your-random-secret-key-at-least-32-characters-long
 GOOGLE_API_KEY=your-google-genai-api-key
 
@@ -328,7 +328,7 @@ ADMIN_INVITATION_CODE=your-admin-invitation-code
 
 BACKEND_API_URL=http://127.0.0.1:8000
 DEMO_MODE=false
-\`\`\`
+
 
 The database URL and other application settings can be configured through environment variables. The example above uses SQLite for local development.
 
@@ -338,15 +338,15 @@ Keep \`.env\` and all credentials private. Do not commit API keys, invitation co
 
 From the project root:
 
-\`\`\`bash
+
 uvicorn server.main:app --reload
-\`\`\`
+
 
 The backend runs at:
 
-\`\`\`text
+
 http://127.0.0.1:8000
-\`\`\`
+
 
 API documentation:
 
