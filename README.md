@@ -238,7 +238,7 @@ The AI Agent has read-only knowledge-base search functionality and does not have
 
 ## 9. Project Structure
 
-`
+```text
 ASTU-Excellence-Club-Knowledge-Hub/
 │
 ├── ai_engine/
@@ -269,7 +269,7 @@ ASTU-Excellence-Club-Knowledge-Hub/
 ├── run.py
 ├── requirements.txt
 └── README.md
-`
+```
 
 ## 10. Local Setup
 
