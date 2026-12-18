@@ -1,5 +1,6 @@
 
 import logging
+import secrets
 import shutil
 from pathlib import Path
 
@@ -8,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from seed_categories import INITIAL_CATEGORIES
 from server.core.config import settings
+from server.core.security import get_password_hash
 from server.models.admin import Admin
 from server.models.category import Category
 from server.models.document import Document
@@ -68,15 +70,30 @@ def initialize_demo_knowledge_base(
     db.commit()
 
     
+    # Demo content must be available even before a human admin registers.
+    # This inactive internal account exists only to satisfy the document
+    # ownership foreign key; it cannot be used to log in.
     demo_admin = db.scalar(
         select(Admin).where(Admin.is_active.is_(True))
     )
 
     if demo_admin is None:
-        raise RuntimeError(
-            "No active admin account exists. Create an admin account "
-            "before initializing the demo knowledge base."
+        system_admin_email = "demo-seed@system.invalid"
+        demo_admin = db.scalar(
+            select(Admin).where(Admin.email == system_admin_email)
         )
+
+        if demo_admin is None:
+            demo_admin = Admin(
+                email=system_admin_email,
+                hashed_password=get_password_hash(
+                    secrets.token_urlsafe(48)
+                ),
+                is_active=False,
+            )
+            db.add(demo_admin)
+            db.commit()
+            db.refresh(demo_admin)
 
     
     document = db.scalar(
